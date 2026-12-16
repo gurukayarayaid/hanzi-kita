@@ -77,6 +77,10 @@ git push
 
 Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. Workflow memakai `npm ci`, jadi `package-lock.json` harus ikut di-commit.
 
+## Unduh APK Android
+
+APK Android (debug) tersedia di halaman rilis: <https://github.com/gurukayarayaid/hanzi-kita/releases/latest>. Unduh `HanziKita.apk`, lalu izinkan pemasangan dari sumber tidak dikenal di ponsel. APK dibangun otomatis oleh workflow `.github/workflows/build-apk.yml` setiap push ke `main`.
+
 ## Mengubah materi
 
 - **Pelajaran, bab (`units` berisi `lessonIds` dan `pitStop`), cerita (`stories`), kosakata, frasa latihan bicara (`speaking`), peta bunyi (`soundBoard`), dan daftar hanzi** ada di `src/data.js`.
