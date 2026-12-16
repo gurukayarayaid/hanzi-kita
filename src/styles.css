@@ -5557,3 +5557,148 @@ a.path-node-link:hover {
     font-size: 34px;
   }
 }
+/* ---------- Latihan bicara (pit stop) ---------- */
+
+.speak-stop {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 92% 8%, var(--accent-soft, var(--red-soft)), transparent 46%),
+    var(--surface);
+  box-shadow: 0 10px 30px rgba(74, 48, 25, 0.035);
+}
+
+.speak-stop.is-done {
+  border-color: var(--accent, var(--red));
+}
+
+.speak-stop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.speak-stop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--accent-soft, var(--red-soft));
+  color: var(--accent-strong, var(--red-dark));
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.speak-stop-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.speak-stop-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 24px;
+  align-items: center;
+}
+
+.speak-stop-phrase {
+  display: grid;
+  gap: 6px;
+}
+
+.speak-stop-hanzi {
+  font-size: clamp(2.1rem, 5vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.speak-stop-pinyin {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent-strong, var(--red-dark));
+}
+
+.speak-stop-meaning {
+  color: var(--muted);
+}
+
+.speak-stop-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--surface-warm);
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.speak-stop-tip .icon {
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+.speak-stop-side {
+  display: grid;
+  gap: 12px;
+}
+
+.speak-stop-listen .speak-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.speak-stop-done {
+  display: grid;
+  gap: 8px;
+}
+
+.speak-stop-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.speak-stop-status.is-done {
+  color: var(--jade-dark);
+}
+
+.speak-stop-note {
+  display: flex;
+  gap: 7px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.speak-stop-note .icon {
+  margin-top: 1px;
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .speak-stop {
+    padding: 20px 18px;
+  }
+
+  .speak-stop-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

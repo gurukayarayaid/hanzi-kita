@@ -195,7 +195,7 @@ async function handleResetProgress() {
   const confirmed = await openConfirmDialog({
     title: 'Atur ulang progres?',
     message: hasProgress
-      ? 'Semua tanda selesai, hanzi yang dikuasai, skor kuis, XP, dan runtunan hari akan dihapus dari perangkat ini.'
+      ? 'Semua tanda selesai, tanda latihan bicara, hanzi yang dikuasai, skor kuis, XP, dan runtunan hari akan dihapus dari perangkat ini.'
       : 'Belum ada progres yang tersimpan. Dialog ini bisa ditutup dengan aman.',
     confirmText: 'Ya, atur ulang',
     cancelText: 'Batal',

@@ -11,6 +11,7 @@ Tidak ada server atau basis data. Semua progres belajar disimpan di `localStorag
 - **Cerita pendek**: 3 dialog singkat yang memakai kosakata dari pelajaran.
 - **50 kosakata** dengan pinyin, arti, contoh kalimat, terjemahan, dan tombol pelafalan.
 - **Peta nada** interaktif untuk membedakan nada 1–4.
+- **Latihan bicara (pit stop)**: setiap pelajaran menampilkan satu frasa untuk diucapkan, lengkap dengan contoh suara dan tombol tanda selesai manual.
 - **Tulis Hanzi**: 38 karakter dengan data goresan yang disimpan lokal di proyek.
   - Mode **Tebalkan**: garis bayangan karakter tetap terlihat sebagai panduan.
   - Mode **Uji ingatan**: garis bantuan disembunyikan.
@@ -77,7 +78,7 @@ Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. 
 
 ## Mengubah materi
 
-- **Pelajaran, bab (`units`), cerita (`stories`), kosakata, dan daftar hanzi** ada di `src/data.js`.
+- **Pelajaran, bab (`units`), cerita (`stories`), kosakata, frasa latihan bicara (`speaking`), dan daftar hanzi** ada di `src/data.js`.
 - **Data goresan hanzi** ada di `public/hanzi-data/{hanzi}.json`. Data ini berasal dari paket npm `hanzi-writer-data`. Jika menambah karakter baru, tambahkan juga entri karakter di `src/data.js` dan salin file JSON-nya ke folder tersebut.
 - **Tampilan** ada di `src/styles.css` dan file-file di `src/views/`.
 - **Progres dan XP** diatur di `src/store.js`.
@@ -114,6 +115,7 @@ Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. 
 ## Catatan
 
 - Navigasi memakai hash (`#/belajar`, `#/ulangi`, `#/cerita`, `#/profil`, `#/materi`, `#/materi/{id}`, `#/cerita/{id}`, `#/tulis`, `#/kuis`), sehingga halaman aman dimuat ulang di GitHub Pages tanpa pengaturan rewrite.
+- **Latihan bicara** tidak merekam atau memeriksa suara. Pengguna mendengar contoh, mengucapkan frasa, lalu menekan tombol tanda selesai sendiri. Frasa ada di kolom `speaking` tiap pelajaran di `src/data.js`.
 - **Pelafalan** memakai Web Speech API bawaan browser (`speechSynthesis`, bahasa `zh-CN`). Kualitas dan ketersediaan suara Mandarin bergantung pada browser dan suara yang terpasang di perangkat. Jika tidak ada suara Mandarin, teks dan pinyin tetap bisa dipelajari; pasang paket suara Mandarin di sistem atau gunakan browser lain.
 - **Progres** hanya tersimpan di browser yang dipakai. Membuka di perangkat lain akan mulai dari nol. Tombol **Atur ulang progres** ada di bagian bawah halaman.
 - Latihan menulis membutuhkan JavaScript aktif dan koneksi saat pertama memuat halaman (untuk mengambil berkas aplikasi dan data goresan).

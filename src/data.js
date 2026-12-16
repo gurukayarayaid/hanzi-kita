@@ -13,6 +13,12 @@ export const lessons = [
     icon: 'volume',
     accent: 'red',
     hanziSet: 'dasar',
+    speaking: {
+      hanzi: '你好！',
+      pinyin: 'Nǐ hǎo!',
+      meaning: 'Halo!',
+      tip: 'Ucapkan “ní hǎo”. Dua nada 3 berdampingan, jadi nada pertama naik seperti nada 2.',
+    },
     goals: [
       'Membedakan empat nada Mandarin',
       'Membaca pinyin dengan percaya diri',
@@ -85,6 +91,12 @@ export const lessons = [
     icon: 'chat',
     accent: 'gold',
     hanziSet: 'sapaan',
+    speaking: {
+      hanzi: '认识你很高兴。',
+      pinyin: 'Rènshi nǐ hěn gāoxìng.',
+      meaning: 'Senang berkenalan denganmu.',
+      tip: 'Ucapkan perlahan. Berhenti sebentar setelah 认识 (rènshi).',
+    },
     goals: [
       'Menyapa dengan 你好 dan 您好',
       'Mengucapkan terima kasih dan maaf',
@@ -123,6 +135,12 @@ export const lessons = [
     icon: 'hash',
     accent: 'jade',
     hanziSet: 'angka',
+    speaking: {
+      hanzi: '我家有三个人。',
+      pinyin: 'Wǒ jiā yǒu sān ge rén.',
+      meaning: 'Keluarga saya ada tiga orang.',
+      tip: 'Perhatikan 三 (sān) memakai nada 1 yang datar dan panjang.',
+    },
     goals: [
       'Menyebut angka 1–10 dengan nada tepat',
       'Menyusun angka 11–99',
@@ -163,6 +181,12 @@ export const lessons = [
     icon: 'users',
     accent: 'plum',
     hanziSet: 'keluarga',
+    speaking: {
+      hanzi: '这是我妈妈。',
+      pinyin: 'Zhè shì wǒ māma.',
+      meaning: 'Ini ibu saya.',
+      tip: '妈妈 (māma) diucapkan dengan suku kata kedua lebih ringan.',
+    },
     goals: [
       'Menyebut anggota keluarga inti',
       'Membedakan 他 dan 她',
@@ -201,6 +225,12 @@ export const lessons = [
     icon: 'utensils',
     accent: 'gold',
     hanziSet: 'makanan',
+    speaking: {
+      hanzi: '我要喝茶。',
+      pinyin: 'Wǒ yào hē chá.',
+      meaning: 'Saya mau minum teh.',
+      tip: '要 (yào) memakai nada 4 yang turun tajam. 茶 (chá) memakai nada 2 yang naik.',
+    },
     goals: [
       'Menyebut makanan dan minuman umum',
       'Menggunakan 吃 dan 喝 dengan tepat',
@@ -239,6 +269,12 @@ export const lessons = [
     icon: 'clock',
     accent: 'jade',
     hanziSet: 'waktu',
+    speaking: {
+      hanzi: '今天天气很好。',
+      pinyin: 'Jīntiān tiānqì hěn hǎo.',
+      meaning: 'Hari ini cuacanya sangat baik.',
+      tip: '很好 dibaca hén hǎo karena dua nada 3 berdampingan.',
+    },
     goals: [
       'Menyebut hari ini, kemarin, dan besok',
       'Membagi hari menjadi pagi, sore, dan malam',

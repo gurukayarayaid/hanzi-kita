@@ -9,6 +9,7 @@ const defaultState = () => ({
   quizAttempts: 0,
   quizXp: 0,
   activityDates: [],
+  speakingDone: [],
 });
 
 function readState() {
@@ -25,6 +26,7 @@ function readState() {
       quizAttempts: Number.isFinite(parsed.quizAttempts) ? parsed.quizAttempts : 0,
       quizXp: Number.isFinite(parsed.quizXp) ? parsed.quizXp : 0,
       activityDates: Array.isArray(parsed.activityDates) ? parsed.activityDates : [],
+      speakingDone: Array.isArray(parsed.speakingDone) ? parsed.speakingDone : [],
     };
   } catch {
     return defaultState();
@@ -114,6 +116,23 @@ export function toggleLesson(id) {
     return false;
   }
   state.completedLessons = [...state.completedLessons, id];
+  touchActivity();
+  persist();
+  return true;
+}
+
+export function isSpeakingDone(lessonId) {
+  return state.speakingDone.includes(lessonId);
+}
+
+// Tanda selesai latihan bicara diatur manual oleh pengguna.
+export function toggleSpeakingDone(lessonId) {
+  if (state.speakingDone.includes(lessonId)) {
+    state.speakingDone = state.speakingDone.filter((item) => item !== lessonId);
+    persist();
+    return false;
+  }
+  state.speakingDone = [...state.speakingDone, lessonId];
   touchActivity();
   persist();
   return true;

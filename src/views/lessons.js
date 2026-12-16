@@ -1,5 +1,11 @@
 import { lessons, hanzi, getLesson } from '../data.js';
-import { completedLessonCount, isLessonCompleted, toggleLesson } from '../store.js';
+import {
+  completedLessonCount,
+  isLessonCompleted,
+  toggleLesson,
+  isSpeakingDone,
+  toggleSpeakingDone,
+} from '../store.js';
 import { icon } from '../icons.js';
 import { speakButton, escapeHtml, showToast } from '../ui.js';
 
@@ -119,6 +125,44 @@ export function renderLessons() {
       </section>
     `,
   };
+}
+
+function speakingDoneBlock(lesson) {
+  const done = isSpeakingDone(lesson.id);
+  return `
+    <span class="speak-stop-status ${done ? 'is-done' : ''}">${done ? `${icon('check', 14)} Sudah diucapkan` : 'Belum ditandai'}</span>
+    <button type="button" class="btn ${done ? 'btn-outline' : 'btn-primary'} btn-block" data-action="toggle-speaking" aria-pressed="${done}">
+      ${icon(done ? 'refresh' : 'check', 18)}
+      ${done ? 'Batalkan tanda selesai' : 'Tandai sudah diucapkan'}
+    </button>`;
+}
+
+function speakingPanel(lesson) {
+  const phrase = lesson.speaking;
+  const done = isSpeakingDone(lesson.id);
+  return `
+    <section class="speak-stop accent-${lesson.accent} ${done ? 'is-done' : ''}" data-speaking-stop aria-labelledby="speak-heading">
+      <div class="speak-stop-head">
+        <span class="speak-stop-badge">${icon('mic', 16)} Pit stop · Latihan bicara</span>
+        <span class="speak-stop-count">1 frasa</span>
+      </div>
+      <div class="speak-stop-body">
+        <div class="speak-stop-phrase">
+          <p class="eyebrow" id="speak-heading">Ucapkan frasa ini</p>
+          <p class="speak-stop-hanzi" lang="zh-CN">${escapeHtml(phrase.hanzi)}</p>
+          <p class="speak-stop-pinyin">${escapeHtml(phrase.pinyin)}</p>
+          <p class="speak-stop-meaning">${escapeHtml(phrase.meaning)}</p>
+          <p class="speak-stop-tip">${icon('bulb', 16)}<span>${escapeHtml(phrase.tip)}</span></p>
+        </div>
+        <div class="speak-stop-side">
+          <div class="speak-stop-listen">
+            ${speakButton(phrase.hanzi, { label: 'Dengarkan contoh' })}
+          </div>
+          <div class="speak-stop-done" data-speaking-done>${speakingDoneBlock(lesson)}</div>
+          <p class="speak-stop-note">${icon('shield', 15)}<span>Pemeriksa suara otomatis belum tentu tersedia di browser. Tandai selesai setelah kamu mengucapkannya.</span></p>
+        </div>
+      </div>
+    </section>`;
 }
 
 function toneSection(lesson) {
@@ -256,6 +300,8 @@ export function renderLessonDetail(id) {
             <div class="vocab-grid">${vocab}</div>
           </section>
 
+          ${speakingPanel(lesson)}
+
           <section class="grammar-card" aria-labelledby="grammar-heading">
             <div class="grammar-head">
               <span class="icon-badge accent-${lesson.accent}">${icon('bulb', 24)}</span>
@@ -301,8 +347,10 @@ export function renderLessonDetail(id) {
     html,
     mount(root) {
       const panel = root.querySelector('[data-complete-panel]');
-      if (!panel) return undefined;
-      const onClick = (event) => {
+      const speakStop = root.querySelector('[data-speaking-stop]');
+      const speakDone = root.querySelector('[data-speaking-done]');
+
+      const onPanelClick = (event) => {
         const button = event.target.closest('[data-action="toggle-complete"]');
         if (!button) return;
         const done = toggleLesson(lesson.id);
@@ -312,8 +360,25 @@ export function renderLessonDetail(id) {
           done ? 'success' : 'default',
         );
       };
-      panel.addEventListener('click', onClick);
-      return () => panel.removeEventListener('click', onClick);
+
+      const onSpeakClick = (event) => {
+        const button = event.target.closest('[data-action="toggle-speaking"]');
+        if (!button) return;
+        const done = toggleSpeakingDone(lesson.id);
+        speakDone.innerHTML = speakingDoneBlock(lesson);
+        speakStop.classList.toggle('is-done', done);
+        showToast(
+          done ? 'Latihan bicara ditandai selesai.' : 'Tanda latihan bicara dibatalkan.',
+          done ? 'success' : 'default',
+        );
+      };
+
+      panel?.addEventListener('click', onPanelClick);
+      speakStop?.addEventListener('click', onSpeakClick);
+      return () => {
+        panel?.removeEventListener('click', onPanelClick);
+        speakStop?.removeEventListener('click', onSpeakClick);
+      };
     },
   };
 }
