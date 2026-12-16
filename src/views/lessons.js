@@ -12,10 +12,12 @@ import { speakButton, escapeHtml, showToast } from '../ui.js';
 const heroArt = {
   pinyin: { char: '学', pinyin: 'xué' },
   sapaan: { char: '好', pinyin: 'hǎo' },
-  angka: { char: '数', pinyin: 'shù' },
   keluarga: { char: '家', pinyin: 'jiā' },
+  hewan: { char: '猫', pinyin: 'māo' },
   makanan: { char: '食', pinyin: 'shí' },
+  angka: { char: '数', pinyin: 'shù' },
   waktu: { char: '时', pinyin: 'shí' },
+  tanggal: { char: '日', pinyin: 'rì' },
 };
 
 const toneCurves = {
@@ -95,8 +97,8 @@ export function renderLessons() {
       <section class="page-head">
         <div class="page-head-copy">
           <p class="eyebrow"><span class="eyebrow-dot"></span> Materi belajar</p>
-          <h1>Enam langkah kecil,<br><span class="text-accent">jadi terbiasa.</span></h1>
-          <p class="page-lead">Ikuti urutan pelajaran dari atas ke bawah. Setiap bab berisi kosakata inti, contoh kalimat, pola bahasa, dan latihan menulis Hanzi.</p>
+          <h1>Delapan langkah kecil,<br><span class="text-accent">jadi terbiasa.</span></h1>
+          <p class="page-lead">Ikuti urutan pelajaran dari atas ke bawah. Setiap bab berisi kosakata inti, contoh kalimat, pola bahasa, latihan menulis Hanzi, dan ditutup dengan Pit stop: cerita, latihan bicara, dan ulangan.</p>
         </div>
         <div class="overall-progress panel">
           <div class="ring" style="--value:${percent * 3.6}deg" role="img" aria-label="${percent}% materi selesai">
@@ -143,7 +145,7 @@ function speakingPanel(lesson) {
   return `
     <section class="speak-stop accent-${lesson.accent} ${done ? 'is-done' : ''}" data-speaking-stop aria-labelledby="speak-heading">
       <div class="speak-stop-head">
-        <span class="speak-stop-badge">${icon('mic', 16)} Pit stop · Latihan bicara</span>
+        <span class="speak-stop-badge">${icon('mic', 16)} Latihan bicara</span>
         <span class="speak-stop-count">1 frasa</span>
       </div>
       <div class="speak-stop-body">
@@ -161,6 +163,48 @@ function speakingPanel(lesson) {
           <div class="speak-stop-done" data-speaking-done>${speakingDoneBlock(lesson)}</div>
           <p class="speak-stop-note">${icon('shield', 15)}<span>Pemeriksa suara otomatis belum tentu tersedia di browser. Tandai selesai setelah kamu mengucapkannya.</span></p>
         </div>
+      </div>
+    </section>`;
+}
+
+function soundBoardSection(lesson) {
+  const board = lesson.soundBoard;
+  const groups = board.groups
+    .map(
+      (group) => `
+      <div class="sound-group">
+        <h3>${escapeHtml(group.title)}</h3>
+        <div class="sound-chips">
+          ${group.items.map((item) => `<span class="sound-chip" lang="zh-Latn">${escapeHtml(item)}</span>`).join('')}
+        </div>
+      </div>`,
+    )
+    .join('');
+
+  const tricky = board.tricky
+    .map(
+      (row) => `
+      <div class="sound-tricky-row">
+        <strong lang="zh-Latn">${escapeHtml(row[0])}</strong>
+        <p>${escapeHtml(row[1])}</p>
+      </div>`,
+    )
+    .join('');
+
+  return `
+    <section class="content-block sound-board" aria-labelledby="sound-heading">
+      <div class="block-head">
+        <div>
+          <p class="eyebrow">Peta bunyi</p>
+          <h2 id="sound-heading">Awalan dan akhiran</h2>
+        </div>
+        <p class="block-note">${icon('volume', 15)} Baca tiap bunyi dengan nada 1 yang datar.</p>
+      </div>
+      <p class="sound-intro">${escapeHtml(board.intro)}</p>
+      <div class="sound-groups">${groups}</div>
+      <div class="sound-tricky">
+        <p class="eyebrow">Bunyi yang mirip</p>
+        ${tricky}
       </div>
     </section>`;
 }
@@ -287,6 +331,7 @@ export function renderLessonDetail(id) {
 
       <div class="lesson-layout">
         <div class="lesson-main">
+          ${lesson.soundBoard ? soundBoardSection(lesson) : ''}
           ${lesson.tones ? toneSection(lesson) : ''}
 
           <section class="content-block" aria-labelledby="vocab-heading">

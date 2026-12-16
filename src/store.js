@@ -10,6 +10,7 @@ const defaultState = () => ({
   quizXp: 0,
   activityDates: [],
   speakingDone: [],
+  pitStopsDone: [],
 });
 
 function readState() {
@@ -27,6 +28,7 @@ function readState() {
       quizXp: Number.isFinite(parsed.quizXp) ? parsed.quizXp : 0,
       activityDates: Array.isArray(parsed.activityDates) ? parsed.activityDates : [],
       speakingDone: Array.isArray(parsed.speakingDone) ? parsed.speakingDone : [],
+      pitStopsDone: Array.isArray(parsed.pitStopsDone) ? parsed.pitStopsDone : [],
     };
   } catch {
     return defaultState();
@@ -133,6 +135,23 @@ export function toggleSpeakingDone(lessonId) {
     return false;
   }
   state.speakingDone = [...state.speakingDone, lessonId];
+  touchActivity();
+  persist();
+  return true;
+}
+
+export function isPitStopDone(unitId) {
+  return state.pitStopsDone.includes(unitId);
+}
+
+// Tanda selesai Pit stop diatur manual oleh pengguna.
+export function togglePitStopDone(unitId) {
+  if (state.pitStopsDone.includes(unitId)) {
+    state.pitStopsDone = state.pitStopsDone.filter((item) => item !== unitId);
+    persist();
+    return false;
+  }
+  state.pitStopsDone = [...state.pitStopsDone, unitId];
   touchActivity();
   persist();
   return true;

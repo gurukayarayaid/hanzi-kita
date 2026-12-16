@@ -88,7 +88,7 @@ export function renderReview() {
         accent: 'red',
         title: 'Baca cerita',
         desc: 'Dialog pendek yang memakai kosakata dari pelajaranmu.',
-        meta: '3 cerita pendek',
+        meta: '4 cerita pendek',
         cta: 'Baca cerita',
       })}
     </section>

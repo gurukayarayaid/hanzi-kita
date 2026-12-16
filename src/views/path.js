@@ -1,12 +1,14 @@
-import { lessons, units, hanzi, dailyPhrases, getLesson } from '../data.js';
+import { lessons, units, hanzi, dailyPhrases, getLesson, getStory } from '../data.js';
 import {
   isLessonCompleted,
   completedLessonCount,
   currentStreak,
   xpTotal,
+  isPitStopDone,
+  togglePitStopDone,
 } from '../store.js';
 import { icon } from '../icons.js';
-import { speakButton, escapeHtml } from '../ui.js';
+import { speakButton, escapeHtml, showToast } from '../ui.js';
 
 // Sebuah pelajaran terbuka jika pelajaran sebelumnya sudah selesai.
 function lessonStatus(lesson) {
@@ -42,6 +44,71 @@ function nodeMarkup(lesson, isCurrent) {
       </li>`;
 }
 
+function pitStopDoneBlock(unit) {
+  const done = isPitStopDone(unit.id);
+  return `
+    <span class="speak-stop-status ${done ? 'is-done' : ''}">${done ? `${icon('check', 14)} Pit stop selesai` : 'Belum ditandai'}</span>
+    <button type="button" class="btn ${done ? 'btn-outline' : 'btn-primary'}" data-action="toggle-pitstop" data-unit="${unit.id}" aria-pressed="${done}">
+      ${icon(done ? 'refresh' : 'check', 18)}
+      ${done ? 'Batalkan tanda selesai' : 'Tandai pit stop selesai'}
+    </button>`;
+}
+
+function pitStopMarkup(unit) {
+  const pitStop = unit.pitStop;
+  const story = getStory(pitStop.storyId);
+  const done = isPitStopDone(unit.id);
+  const review = pitStop.review
+    .map(
+      (row) => `
+      <li class="pit-stop-word">
+        <span class="pit-stop-word-hanzi" lang="zh-CN">${escapeHtml(row[0])}</span>
+        <span class="pit-stop-word-pinyin">${escapeHtml(row[1])}</span>
+        <span class="pit-stop-word-meaning">${escapeHtml(row[2])}</span>
+      </li>`,
+    )
+    .join('');
+
+  return `
+    <div class="pit-stop accent-${unit.accent} ${done ? 'is-done' : ''}" data-pit-stop="${unit.id}">
+      <div class="pit-stop-head">
+        <span class="pit-stop-badge">${icon('sparkles', 16)} Pit stop · Bab ${unit.number}</span>
+        <span class="pit-stop-sub">Cerita, latihan bicara, dan ulangan dalam satu tempat.</span>
+      </div>
+      <div class="pit-stop-grid">
+        ${
+          story
+            ? `<a class="pit-stop-part pit-stop-story" href="#/cerita/${story.id}">
+                <span class="pit-stop-part-icon">${icon('chat', 18)}</span>
+                <span class="pit-stop-part-kicker">1 · Cerita</span>
+                <strong>${escapeHtml(story.title)}</strong>
+                <span class="pit-stop-part-note">${story.lines.length} baris dialog</span>
+                <span class="pit-stop-link">Baca cerita ${icon('arrowRight', 15)}</span>
+              </a>`
+            : ''
+        }
+        <div class="pit-stop-part pit-stop-speak">
+          <span class="pit-stop-part-icon">${icon('mic', 18)}</span>
+          <span class="pit-stop-part-kicker">2 · Latihan bicara</span>
+          <p class="pit-stop-hanzi" lang="zh-CN">${escapeHtml(pitStop.speaking.hanzi)}</p>
+          <p class="pit-stop-pinyin">${escapeHtml(pitStop.speaking.pinyin)}</p>
+          <p class="pit-stop-meaning">${escapeHtml(pitStop.speaking.meaning)}</p>
+          <p class="pit-stop-tip">${icon('bulb', 15)}<span>${escapeHtml(pitStop.speaking.tip)}</span></p>
+          <div class="pit-stop-listen">${speakButton(pitStop.speaking.hanzi, { label: 'Dengarkan contoh' })}</div>
+        </div>
+        <div class="pit-stop-part pit-stop-review">
+          <span class="pit-stop-part-icon">${icon('refresh', 18)}</span>
+          <span class="pit-stop-part-kicker">3 · Ulangan</span>
+          <ul class="pit-stop-words">${review}</ul>
+        </div>
+      </div>
+      <div class="pit-stop-foot">
+        <div class="pit-stop-done" data-pit-stop-done>${pitStopDoneBlock(unit)}</div>
+        <a class="text-link" href="#/kuis">Uji dengan kuis kilat ${icon('arrowRight', 16)}</a>
+      </div>
+    </div>`;
+}
+
 export function renderPath() {
   const completed = completedLessonCount();
   const percent = Math.round((completed / lessons.length) * 100);
@@ -74,6 +141,7 @@ export function renderPath() {
             <span class="unit-count">${doneCount}/${unitLessons.length}</span>
           </header>
           <ol class="path-list">${nodes}</ol>
+          ${unit.pitStop ? pitStopMarkup(unit) : ''}
         </section>`;
     })
     .join('');
@@ -141,5 +209,24 @@ export function renderPath() {
     title: 'Belajar',
     activeNav: 'belajar',
     html,
+    mount(root) {
+      const onClick = (event) => {
+        const button = event.target.closest('[data-action="toggle-pitstop"]');
+        if (!button) return;
+        const unit = units.find((item) => item.id === button.dataset.unit);
+        if (!unit) return;
+        const done = togglePitStopDone(unit.id);
+        const container = button.closest('[data-pit-stop]');
+        const doneSlot = container?.querySelector('[data-pit-stop-done]');
+        if (doneSlot) doneSlot.innerHTML = pitStopDoneBlock(unit);
+        container?.classList.toggle('is-done', done);
+        showToast(
+          done ? 'Pit stop selesai! Cerita, ucapan, dan ulangan sudah kamu lalui.' : 'Tanda pit stop dibatalkan.',
+          done ? 'success' : 'default',
+        );
+      };
+      root.addEventListener('click', onClick);
+      return () => root.removeEventListener('click', onClick);
+    },
   };
 }

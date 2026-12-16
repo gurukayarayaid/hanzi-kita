@@ -2,13 +2,14 @@
 // Kamu bisa menambah kosakata atau pelajaran baru tanpa mengubah tampilan.
 
 export const lessons = [
+  // ================= BAB 1 · DASAR & SAPAAN =================
   {
     id: 'pinyin',
     number: '01',
     title: 'Pinyin & Nada',
-    subtitle: 'Fondasi bunyi Mandarin',
+    subtitle: 'Kursus bunyi Mandarin',
     description:
-      'Kenali empat nada Mandarin dan bunyi dasar yang paling sering dipakai setiap hari.',
+      'Kenali awalan, akhiran, dan empat nada Mandarin. Ini fondasi bunyi sebelum kamu masuk ke percakapan.',
     duration: 8,
     icon: 'volume',
     accent: 'red',
@@ -20,10 +21,29 @@ export const lessons = [
       tip: 'Ucapkan “ní hǎo”. Dua nada 3 berdampingan, jadi nada pertama naik seperti nada 2.',
     },
     goals: [
+      'Mengenali awalan dan akhiran pinyin',
       'Membedakan empat nada Mandarin',
-      'Membaca pinyin dengan percaya diri',
-      'Mengucapkan sapaan pertama',
+      'Mengucapkan sapaan pertama dengan nada tepat',
     ],
+    soundBoard: {
+      intro:
+        'Bahasa Mandarin punya sekitar 400 suku kata. Suku kata dibentuk dari awalan (konsonan awal) dan akhiran (vokal atau vokal + konsonan).',
+      groups: [
+        {
+          title: 'Awalan (initial)',
+          items: ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r', 'z', 'c', 's'],
+        },
+        {
+          title: 'Akhiran (final)',
+          items: ['a', 'o', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ao', 'ou', 'an', 'en', 'ang', 'eng', 'ong', 'ia', 'ie', 'iao', 'iu', 'ian', 'in', 'iang', 'ing', 'ua', 'uo', 'uai', 'ui', 'uan', 'un', 'uang'],
+        },
+      ],
+      tricky: [
+        ['j · q · x', 'Bunyi mirip “ci”, “chi”, “si”, tetapi lidah di depan. Bagian depan lidah naik ke langit-langit.'],
+        ['zh · ch · sh', 'Tarik ujung lidah ke belakang, lalu sentuh langit-langit di belakang gusi.'],
+        ['z · c · s', 'Ujung lidah ada di belakang gigi depan bawah. Suaranya lebih tipis dari zh · ch · sh.'],
+      ],
+    },
     tones: [
       {
         tone: 1,
@@ -124,55 +144,11 @@ export const lessons = [
       ],
     },
   },
-  {
-    id: 'angka',
-    number: '03',
-    title: 'Angka 1–10',
-    subtitle: 'Hitung benda di sekitarmu',
-    description:
-      'Hafalkan angka satu sampai sepuluh, lalu susun angka belasan dan puluhan dengan mudah.',
-    duration: 8,
-    icon: 'hash',
-    accent: 'jade',
-    hanziSet: 'angka',
-    speaking: {
-      hanzi: '我家有三个人。',
-      pinyin: 'Wǒ jiā yǒu sān ge rén.',
-      meaning: 'Keluarga saya ada tiga orang.',
-      tip: 'Perhatikan 三 (sān) memakai nada 1 yang datar dan panjang.',
-    },
-    goals: [
-      'Menyebut angka 1–10 dengan nada tepat',
-      'Menyusun angka 11–99',
-      'Menggunakan angka dalam kalimat sederhana',
-    ],
-    vocab: [
-      ['一', 'yī', 'satu', '我有一个哥哥。', 'Wǒ yǒu yí ge gēge.', 'Saya punya satu kakak laki-laki.'],
-      ['二', 'èr', 'dua', '我在二月去中国。', 'Wǒ zài Èryuè qù Zhōngguó.', 'Saya pergi ke Tiongkok pada bulan Februari.'],
-      ['三', 'sān', 'tiga', '我家有三个人。', 'Wǒ jiā yǒu sān ge rén.', 'Keluarga saya ada tiga orang.'],
-      ['四', 'sì', 'empat', '我买四本书。', 'Wǒ mǎi sì běn shū.', 'Saya membeli empat buku.'],
-      ['五', 'wǔ', 'lima', '桌上有五杯茶。', 'Zhuō shàng yǒu wǔ bēi chá.', 'Di meja ada lima cangkir teh.'],
-      ['六', 'liù', 'enam', '我六点起床。', 'Wǒ liù diǎn qǐchuáng.', 'Saya bangun jam enam.'],
-      ['七', 'qī', 'tujuh', '一周有七天。', 'Yì zhōu yǒu qī tiān.', 'Satu minggu ada tujuh hari.'],
-      ['八', 'bā', 'delapan', '我八点上课。', 'Wǒ bā diǎn shàngkè.', 'Saya mulai kelas jam delapan.'],
-      ['九', 'jiǔ', 'sembilan', '九月天气很好。', 'Jiǔyuè tiānqì hěn hǎo.', 'Cuaca bulan September sangat baik.'],
-      ['十', 'shí', 'sepuluh', '我十点睡觉。', 'Wǒ shí diǎn shuìjiào.', 'Saya tidur jam sepuluh.'],
-    ],
-    grammar: {
-      title: 'Menyusun angka 11–99',
-      pattern: '十 (shí) + angka satuan',
-      explanation:
-        'Angka 11–19 dibentuk dari 十 + angka satuan. Untuk 20 ke atas, tulis angka puluhan + 十 + satuan. Contoh: 十一 = 11, 二十 = 20, 二十五 = 25.',
-      examples: [
-        ['十一', 'shíyī', 'sebelas'],
-        ['二十', 'èrshí', 'dua puluh'],
-        ['二十五', 'èrshíwǔ', 'dua puluh lima'],
-      ],
-    },
-  },
+
+  // ================= BAB 2 · KELUARGA & HEWAN =================
   {
     id: 'keluarga',
-    number: '04',
+    number: '03',
     title: 'Keluarga & Teman',
     subtitle: 'Memperkenalkan orang terdekat',
     description:
@@ -214,6 +190,52 @@ export const lessons = [
       ],
     },
   },
+  {
+    id: 'hewan',
+    number: '04',
+    title: 'Hewan Peliharaan',
+    subtitle: 'Bicara tentang hewan di sekitarmu',
+    description:
+      'Sebut hewan yang sering kamu lihat, lalu ceritakan hewan peliharaanmu dengan pola 有.',
+    duration: 8,
+    icon: 'paw',
+    accent: 'jade',
+    hanziSet: 'hewan',
+    speaking: {
+      hanzi: '我有一只小猫。',
+      pinyin: 'Wǒ yǒu yì zhī xiǎo māo.',
+      meaning: 'Saya punya seekor kucing kecil.',
+      tip: '只 (zhī) dipakai untuk hewan. Bunyinya seperti “ce” dengan lidah di belakang.',
+    },
+    goals: [
+      'Menyebut hewan umum dalam bahasa Mandarin',
+      'Menggunakan 有 untuk menyatakan kepunyaan',
+      'Bertanya dengan 你有…吗？',
+    ],
+    vocab: [
+      ['猫', 'māo', 'kucing', '我有一只猫。', 'Wǒ yǒu yì zhī māo.', 'Saya punya seekor kucing.'],
+      ['狗', 'gǒu', 'anjing', '他的狗很小。', 'Tā de gǒu hěn xiǎo.', 'Anjingnya kecil.'],
+      ['鸟', 'niǎo', 'burung', '树上有两只鸟。', 'Shù shàng yǒu liǎng zhī niǎo.', 'Di pohon ada dua burung.'],
+      ['鱼', 'yú', 'ikan', '我喜欢鱼。', 'Wǒ xǐhuan yú.', 'Saya suka ikan.'],
+      ['马', 'mǎ', 'kuda', '他有一匹马。', 'Tā yǒu yì pǐ mǎ.', 'Dia punya seekor kuda.'],
+      ['大', 'dà', 'besar', '这只狗很大。', 'Zhè zhī gǒu hěn dà.', 'Anjing ini besar.'],
+      ['小', 'xiǎo', 'kecil', '我的猫很小。', 'Wǒ de māo hěn xiǎo.', 'Kucing saya kecil.'],
+      ['有', 'yǒu', 'punya; ada', '你有狗吗？', 'Nǐ yǒu gǒu ma?', 'Apakah kamu punya anjing?'],
+    ],
+    grammar: {
+      title: 'Menyatakan kepunyaan dengan 有 (yǒu)',
+      pattern: 'Subjek + 有 + jumlah + 只 + hewan',
+      explanation:
+        '有 berarti “punya” atau “ada”. Untuk menghitung hewan, gunakan 只 (zhī): 一只猫 = satu kucing, 两只狗 = dua anjing. Tambahkan 吗 di akhir untuk bertanya.',
+      examples: [
+        ['我有一只猫。', 'Wǒ yǒu yì zhī māo.', 'Saya punya seekor kucing.'],
+        ['你有狗吗？', 'Nǐ yǒu gǒu ma?', 'Apakah kamu punya anjing?'],
+        ['他的狗很大。', 'Tā de gǒu hěn dà.', 'Anjingnya besar.'],
+      ],
+    },
+  },
+
+  // ================= BAB 3 · MAKANAN & ANGKA =================
   {
     id: 'makanan',
     number: '05',
@@ -259,15 +281,63 @@ export const lessons = [
     },
   },
   {
-    id: 'waktu',
+    id: 'angka',
     number: '06',
+    title: 'Angka 1–10',
+    subtitle: 'Hitung benda di sekitarmu',
+    description:
+      'Hafalkan angka satu sampai sepuluh, lalu susun angka belasan dan puluhan dengan mudah.',
+    duration: 8,
+    icon: 'hash',
+    accent: 'jade',
+    hanziSet: 'angka',
+    speaking: {
+      hanzi: '我家有三个人。',
+      pinyin: 'Wǒ jiā yǒu sān ge rén.',
+      meaning: 'Keluarga saya ada tiga orang.',
+      tip: 'Perhatikan 三 (sān) memakai nada 1 yang datar dan panjang.',
+    },
+    goals: [
+      'Menyebut angka 1–10 dengan nada tepat',
+      'Menyusun angka 11–99',
+      'Menggunakan angka dalam kalimat sederhana',
+    ],
+    vocab: [
+      ['一', 'yī', 'satu', '我有一个哥哥。', 'Wǒ yǒu yí ge gēge.', 'Saya punya satu kakak laki-laki.'],
+      ['二', 'èr', 'dua', '我在二月去中国。', 'Wǒ zài Èryuè qù Zhōngguó.', 'Saya pergi ke Tiongkok pada bulan Februari.'],
+      ['三', 'sān', 'tiga', '我家有三个人。', 'Wǒ jiā yǒu sān ge rén.', 'Keluarga saya ada tiga orang.'],
+      ['四', 'sì', 'empat', '我买四本书。', 'Wǒ mǎi sì běn shū.', 'Saya membeli empat buku.'],
+      ['五', 'wǔ', 'lima', '桌上有五杯茶。', 'Zhuō shàng yǒu wǔ bēi chá.', 'Di meja ada lima cangkir teh.'],
+      ['六', 'liù', 'enam', '我六点起床。', 'Wǒ liù diǎn qǐchuáng.', 'Saya bangun jam enam.'],
+      ['七', 'qī', 'tujuh', '一周有七天。', 'Yì zhōu yǒu qī tiān.', 'Satu minggu ada tujuh hari.'],
+      ['八', 'bā', 'delapan', '我八点上课。', 'Wǒ bā diǎn shàngkè.', 'Saya mulai kelas jam delapan.'],
+      ['九', 'jiǔ', 'sembilan', '九月天气很好。', 'Jiǔyuè tiānqì hěn hǎo.', 'Cuaca bulan September sangat baik.'],
+      ['十', 'shí', 'sepuluh', '我十点睡觉。', 'Wǒ shí diǎn shuìjiào.', 'Saya tidur jam sepuluh.'],
+    ],
+    grammar: {
+      title: 'Menyusun angka 11–99',
+      pattern: '十 (shí) + angka satuan',
+      explanation:
+        'Angka 11–19 dibentuk dari 十 + angka satuan. Untuk 20 ke atas, tulis angka puluhan + 十 + satuan. Contoh: 十一 = 11, 二十 = 20, 二十五 = 25.',
+      examples: [
+        ['十一', 'shíyī', 'sebelas'],
+        ['二十', 'èrshí', 'dua puluh'],
+        ['二十五', 'èrshíwǔ', 'dua puluh lima'],
+      ],
+    },
+  },
+
+  // ================= BAB 4 · WAKTU & TANGGAL =================
+  {
+    id: 'waktu',
+    number: '07',
     title: 'Waktu & Sehari-hari',
     subtitle: 'Bicara tentang hari dan jam',
     description:
       'Gunakan kata waktu seperti hari ini, besok, pagi, dan malam dalam kalimat sederhana.',
     duration: 9,
     icon: 'clock',
-    accent: 'jade',
+    accent: 'plum',
     hanziSet: 'waktu',
     speaking: {
       hanzi: '今天天气很好。',
@@ -302,6 +372,50 @@ export const lessons = [
       ],
     },
   },
+  {
+    id: 'tanggal',
+    number: '08',
+    title: 'Hari & Tanggal',
+    subtitle: 'Menyebut hari, tanggal, dan bulan',
+    description:
+      'Tanyakan hari apa dan tanggal berapa, lalu ceritakan rencana ulang tahunmu.',
+    duration: 9,
+    icon: 'calendar',
+    accent: 'red',
+    hanziSet: 'tanggal',
+    speaking: {
+      hanzi: '今天星期几？',
+      pinyin: 'Jīntiān xīngqī jǐ?',
+      meaning: 'Hari ini hari apa?',
+      tip: '几 (jǐ) dipakai untuk menanyakan angka kecil, termasuk hari dan tanggal.',
+    },
+    goals: [
+      'Menyebut hari dalam seminggu dengan 星期',
+      'Menyebut tanggal dengan urutan bulan lalu tanggal',
+      'Menanyakan hari dan tanggal',
+    ],
+    vocab: [
+      ['星期', 'xīngqī', 'minggu (pekan)', '一个星期有七天。', 'Yí ge xīngqī yǒu qī tiān.', 'Satu minggu ada tujuh hari.'],
+      ['星期一', 'xīngqīyī', 'hari Senin', '星期一我去学校。', 'Xīngqīyī wǒ qù xuéxiào.', 'Hari Senin saya pergi ke sekolah.'],
+      ['星期六', 'xīngqīliù', 'hari Sabtu', '星期六我在家。', 'Xīngqīliù wǒ zài jiā.', 'Hari Sabtu saya di rumah.'],
+      ['星期天', 'xīngqītiān', 'hari Minggu', '星期天我们喝茶吧。', 'Xīngqītiān wǒmen hē chá ba.', 'Hari Minggu kita minum teh, yuk.'],
+      ['号', 'hào', 'tanggal (dalam bulan)', '今天是几号？', 'Jīntiān shì jǐ hào?', 'Hari ini tanggal berapa?'],
+      ['月', 'yuè', 'bulan', '五月天气很好。', 'Wǔyuè tiānqì hěn hǎo.', 'Bulan Mei cuacanya sangat baik.'],
+      ['年', 'nián', 'tahun', '今年我学中文。', 'Jīnnián wǒ xué Zhōngwén.', 'Tahun ini saya belajar bahasa Mandarin.'],
+      ['生日', 'shēngrì', 'ulang tahun', '今天是我的生日。', 'Jīntiān shì wǒ de shēngrì.', 'Hari ini ulang tahun saya.'],
+    ],
+    grammar: {
+      title: 'Menyebut hari dan tanggal',
+      pattern: '…月 (bulan) + …号 (tanggal) · 星期 + angka',
+      explanation:
+        'Nama hari dibentuk dari 星期 + angka 1–6, lalu 星期天 untuk hari Minggu. Tanggal dibaca bulan dulu, baru tanggal: 九月一号 = 1 September. Untuk bertanya, pakai 几.',
+      examples: [
+        ['今天几月几号？', 'Jīntiān jǐ yuè jǐ hào?', 'Hari ini tanggal berapa?'],
+        ['今天九月一号。', 'Jīntiān jiǔyuè yī hào.', 'Hari ini tanggal 1 September.'],
+        ['今天星期几？', 'Jīntiān xīngqī jǐ?', 'Hari ini hari apa?'],
+      ],
+    },
+  },
 ];
 
 // Ubah baris kosakata menjadi objek yang mudah dipakai di tampilan.
@@ -325,10 +439,12 @@ for (const lesson of lessons) {
 export const hanziSets = [
   { id: 'dasar', label: 'Dasar', lessonId: 'pinyin' },
   { id: 'sapaan', label: 'Sapaan', lessonId: 'sapaan' },
-  { id: 'angka', label: 'Angka', lessonId: 'angka' },
   { id: 'keluarga', label: 'Keluarga', lessonId: 'keluarga' },
+  { id: 'hewan', label: 'Hewan', lessonId: 'hewan' },
   { id: 'makanan', label: 'Makanan', lessonId: 'makanan' },
+  { id: 'angka', label: 'Angka', lessonId: 'angka' },
   { id: 'waktu', label: 'Waktu', lessonId: 'waktu' },
+  { id: 'tanggal', label: 'Tanggal', lessonId: 'tanggal' },
 ];
 
 export const hanzi = [
@@ -348,13 +464,6 @@ export const hanzi = [
   { char: '是', pinyin: 'shì', meaning: 'adalah', set: 'sapaan' },
   { char: '谢', pinyin: 'xiè', meaning: 'terima kasih', set: 'sapaan' },
   { char: '见', pinyin: 'jiàn', meaning: 'melihat; bertemu', set: 'sapaan' },
-  // Angka.
-  { char: '四', pinyin: 'sì', meaning: 'empat', set: 'angka' },
-  { char: '五', pinyin: 'wǔ', meaning: 'lima', set: 'angka' },
-  { char: '六', pinyin: 'liù', meaning: 'enam', set: 'angka' },
-  { char: '七', pinyin: 'qī', meaning: 'tujuh', set: 'angka' },
-  { char: '八', pinyin: 'bā', meaning: 'delapan', set: 'angka' },
-  { char: '九', pinyin: 'jiǔ', meaning: 'sembilan', set: 'angka' },
   // Keluarga.
   { char: '妈', pinyin: 'mā', meaning: 'ibu', set: 'keluarga' },
   { char: '爸', pinyin: 'bà', meaning: 'ayah', set: 'keluarga' },
@@ -362,6 +471,15 @@ export const hanzi = [
   { char: '友', pinyin: 'yǒu', meaning: 'sahabat', set: 'keluarga' },
   { char: '老', pinyin: 'lǎo', meaning: 'tua; senior', set: 'keluarga' },
   { char: '师', pinyin: 'shī', meaning: 'guru', set: 'keluarga' },
+  // Hewan.
+  { char: '猫', pinyin: 'māo', meaning: 'kucing', set: 'hewan' },
+  { char: '狗', pinyin: 'gǒu', meaning: 'anjing', set: 'hewan' },
+  { char: '鸟', pinyin: 'niǎo', meaning: 'burung', set: 'hewan' },
+  { char: '鱼', pinyin: 'yú', meaning: 'ikan', set: 'hewan' },
+  { char: '马', pinyin: 'mǎ', meaning: 'kuda', set: 'hewan' },
+  { char: '大', pinyin: 'dà', meaning: 'besar', set: 'hewan' },
+  { char: '小', pinyin: 'xiǎo', meaning: 'kecil', set: 'hewan' },
+  { char: '有', pinyin: 'yǒu', meaning: 'punya; ada', set: 'hewan' },
   // Makanan.
   { char: '水', pinyin: 'shuǐ', meaning: 'air', set: 'makanan' },
   { char: '茶', pinyin: 'chá', meaning: 'teh', set: 'makanan' },
@@ -369,6 +487,13 @@ export const hanzi = [
   { char: '喝', pinyin: 'hē', meaning: 'minum', set: 'makanan' },
   { char: '米', pinyin: 'mǐ', meaning: 'beras', set: 'makanan' },
   { char: '果', pinyin: 'guǒ', meaning: 'buah', set: 'makanan' },
+  // Angka.
+  { char: '四', pinyin: 'sì', meaning: 'empat', set: 'angka' },
+  { char: '五', pinyin: 'wǔ', meaning: 'lima', set: 'angka' },
+  { char: '六', pinyin: 'liù', meaning: 'enam', set: 'angka' },
+  { char: '七', pinyin: 'qī', meaning: 'tujuh', set: 'angka' },
+  { char: '八', pinyin: 'bā', meaning: 'delapan', set: 'angka' },
+  { char: '九', pinyin: 'jiǔ', meaning: 'sembilan', set: 'angka' },
   // Waktu.
   { char: '今', pinyin: 'jīn', meaning: 'sekarang; ini', set: 'waktu' },
   { char: '天', pinyin: 'tiān', meaning: 'hari; langit', set: 'waktu' },
@@ -376,6 +501,12 @@ export const hanzi = [
   { char: '早', pinyin: 'zǎo', meaning: 'pagi; awal', set: 'waktu' },
   { char: '晚', pinyin: 'wǎn', meaning: 'malam; lambat', set: 'waktu' },
   { char: '时', pinyin: 'shí', meaning: 'waktu', set: 'waktu' },
+  // Tanggal.
+  { char: '星', pinyin: 'xīng', meaning: 'bintang', set: 'tanggal' },
+  { char: '期', pinyin: 'qī', meaning: 'periode; waktu', set: 'tanggal' },
+  { char: '号', pinyin: 'hào', meaning: 'nomor; tanggal', set: 'tanggal' },
+  { char: '年', pinyin: 'nián', meaning: 'tahun', set: 'tanggal' },
+  { char: '生', pinyin: 'shēng', meaning: 'hidup; lahir', set: 'tanggal' },
 ];
 
 export const dailyPhrases = [
@@ -428,8 +559,9 @@ export function getHanziSetLabel(setId) {
 }
 
 /* ---------- Jalur belajar ---------- */
-// Pelajaran dikelompokkan menjadi bab. Urutannya mengikuti alur aplikasi belajar
-// Mandarin populer: bunyi dulu, lalu sapaan, angka, keluarga, makanan, dan waktu.
+// Alur belajar mengikuti pola aplikasi belajar Mandarin populer:
+// kursus pinyin dulu, lalu bab berisi pelajaran pendek, dan tiap bab ditutup
+// dengan Pit stop: satu bab cerita, latihan bicara, dan ulangan kosakata lama.
 
 export const units = [
   {
@@ -439,22 +571,90 @@ export const units = [
     subtitle: 'Bunyi, nada, dan sapaan pertama',
     accent: 'red',
     lessonIds: ['pinyin', 'sapaan'],
+    pitStop: {
+      storyId: 'kenalan',
+      speaking: {
+        hanzi: '你好，认识你很高兴！',
+        pinyin: 'Nǐ hǎo, rènshi nǐ hěn gāoxìng!',
+        meaning: 'Halo, senang berkenalan denganmu!',
+        tip: 'Ucapkan 你好 sebagai “ní hǎo”, lalu lanjutkan dengan tenang.',
+      },
+      review: [
+        ['你好', 'nǐ hǎo', 'halo'],
+        ['谢谢', 'xièxie', 'terima kasih'],
+        ['是', 'shì', 'adalah; ya'],
+        ['再见', 'zàijiàn', 'sampai jumpa'],
+      ],
+    },
   },
   {
-    id: 'angka-keluarga',
+    id: 'keluarga-hewan',
     number: '2',
-    title: 'Angka & Keluarga',
-    subtitle: 'Hitung benda dan perkenalkan orang terdekat',
+    title: 'Keluarga & Hewan',
+    subtitle: 'Perkenalkan orang terdekat dan hewan peliharaan',
     accent: 'jade',
-    lessonIds: ['angka', 'keluarga'],
+    lessonIds: ['keluarga', 'hewan'],
+    pitStop: {
+      storyId: 'keluarga-hewan',
+      speaking: {
+        hanzi: '我家有一只小猫。',
+        pinyin: 'Wǒ jiā yǒu yì zhī xiǎo māo.',
+        meaning: 'Keluarga saya punya seekor kucing kecil.',
+        tip: '只 (zhī) dipakai untuk hewan. 一只 dibaca “yì zhī”.',
+      },
+      review: [
+        ['我是', 'wǒ shì', 'saya adalah'],
+        ['妈妈', 'māma', 'ibu'],
+        ['朋友', 'péngyou', 'teman'],
+        ['有', 'yǒu', 'punya; ada'],
+      ],
+    },
   },
   {
-    id: 'makanan-waktu',
+    id: 'makanan-angka',
     number: '3',
-    title: 'Makanan & Waktu',
-    subtitle: 'Pesan makanan dan bicara soal hari',
+    title: 'Makanan & Angka',
+    subtitle: 'Pesan makanan dan hitung jumlahnya',
     accent: 'gold',
-    lessonIds: ['makanan', 'waktu'],
+    lessonIds: ['makanan', 'angka'],
+    pitStop: {
+      storyId: 'makan-siang',
+      speaking: {
+        hanzi: '我要一碗米饭和一杯茶。',
+        pinyin: 'Wǒ yào yì wǎn mǐfàn hé yì bēi chá.',
+        meaning: 'Saya mau semangkuk nasi dan secangkir teh.',
+        tip: '碗 (wǎn) untuk mangkuk, 杯 (bēi) untuk cangkir.',
+      },
+      review: [
+        ['猫', 'māo', 'kucing'],
+        ['大', 'dà', 'besar'],
+        ['喝茶', 'hē chá', 'minum teh'],
+        ['三', 'sān', 'tiga'],
+      ],
+    },
+  },
+  {
+    id: 'waktu-tanggal',
+    number: '4',
+    title: 'Waktu & Tanggal',
+    subtitle: 'Bicara soal hari, jam, dan tanggal',
+    accent: 'plum',
+    lessonIds: ['waktu', 'tanggal'],
+    pitStop: {
+      storyId: 'ulang-tahun',
+      speaking: {
+        hanzi: '今天九月一号，星期六。',
+        pinyin: 'Jīntiān jiǔyuè yī hào, xīngqīliù.',
+        meaning: 'Hari ini tanggal 1 September, hari Sabtu.',
+        tip: 'Sebut bulan dulu, baru tanggal. Berhenti sebentar sebelum nama hari.',
+      },
+      review: [
+        ['老师', 'lǎoshī', 'guru'],
+        ['米饭', 'mǐfàn', 'nasi'],
+        ['五', 'wǔ', 'lima'],
+        ['明天', 'míngtiān', 'besok'],
+      ],
+    },
   },
 ];
 
@@ -463,13 +663,14 @@ export function getUnitForLesson(lessonId) {
 }
 
 /* ---------- Cerita pendek ---------- */
-// Dialog singkat yang hanya memakai kosakata dari pelajaran di atas.
+// Satu bab cerita untuk tiap Pit stop. Cerita berlanjut dari bab ke bab dan
+// hanya memakai kosakata yang sudah dipelajari sampai bab itu.
 
 export const stories = [
   {
     id: 'kenalan',
     title: 'Kenalan di Kafe',
-    subtitle: 'Dua orang baru bertemu dan berkenalan.',
+    subtitle: 'Bab 1 · Dua orang baru bertemu dan berkenalan.',
     level: 'Bab 1',
     char: '友',
     accent: 'red',
@@ -479,13 +680,30 @@ export const stories = [
       ['Ana', '认识你很高兴。', 'Rènshi nǐ hěn gāoxìng.', 'Senang berkenalan denganmu.'],
       ['小明', '我也是。你是学生吗？', 'Wǒ yě shì. Nǐ shì xuéshēng ma?', 'Saya juga. Apakah kamu murid?'],
       ['Ana', '是，我是学生。', 'Shì, wǒ shì xuéshēng.', 'Ya, saya murid.'],
+      ['小明', '再见，明天见！', 'Zàijiàn, míngtiān jiàn!', 'Sampai jumpa, sampai besok!'],
+    ],
+  },
+  {
+    id: 'keluarga-hewan',
+    title: 'Keluarga dan Kucing',
+    subtitle: 'Bab 2 · Ana menunjukkan foto keluarganya.',
+    level: 'Bab 2',
+    char: '家',
+    accent: 'jade',
+    lines: [
+      ['小明', '这是你妈妈吗？', 'Zhè shì nǐ māma ma?', 'Apakah ini ibumu?'],
+      ['Ana', '是，这是我妈妈。', 'Shì, zhè shì wǒ māma.', 'Ya, ini ibu saya.'],
+      ['小明', '她有一只猫吗？', 'Tā yǒu yì zhī māo ma?', 'Apakah dia punya kucing?'],
+      ['Ana', '有。她的猫很小。', 'Yǒu. Tā de māo hěn xiǎo.', 'Punya. Kucingnya kecil.'],
+      ['小明', '我家有一只大狗。', 'Wǒ jiā yǒu yì zhī dà gǒu.', 'Keluarga saya punya seekor anjing besar.'],
+      ['Ana', '我喜欢狗！', 'Wǒ xǐhuan gǒu!', 'Saya suka anjing!'],
     ],
   },
   {
     id: 'makan-siang',
     title: 'Makan Siang',
-    subtitle: 'Memesan makanan dan minuman sederhana.',
-    level: 'Bab 2',
+    subtitle: 'Bab 3 · Memesan makanan dan minuman sederhana.',
+    level: 'Bab 3',
     char: '食',
     accent: 'gold',
     lines: [
@@ -493,21 +711,24 @@ export const stories = [
       ['Ana', '我吃米饭和鸡蛋。', 'Wǒ chī mǐfàn hé jīdàn.', 'Saya makan nasi dan telur.'],
       ['小明', '你喝茶吗？', 'Nǐ hē chá ma?', 'Apakah kamu minum teh?'],
       ['Ana', '我喝水，谢谢。', 'Wǒ hē shuǐ, xièxie.', 'Saya minum air, terima kasih.'],
+      ['小明', '我要两碗面条。', 'Wǒ yào liǎng wǎn miàntiáo.', 'Saya mau dua mangkuk mi.'],
+      ['Ana', '好，我们吃吧！', 'Hǎo, wǒmen chī ba!', 'Baik, ayo kita makan!'],
     ],
   },
   {
-    id: 'besok-sekolah',
-    title: 'Besok ke Sekolah',
-    subtitle: 'Bicara tentang hari, jam, dan janji bertemu.',
-    level: 'Bab 3',
-    char: '时',
-    accent: 'jade',
+    id: 'ulang-tahun',
+    title: 'Hari Ulang Tahun',
+    subtitle: 'Bab 4 · Ana bertanya hari dan tanggal.',
+    level: 'Bab 4',
+    char: '日',
+    accent: 'plum',
     lines: [
-      ['Ana', '明天你去学校吗？', 'Míngtiān nǐ qù xuéxiào ma?', 'Besok apakah kamu pergi ke sekolah?'],
-      ['小明', '去。明天早上八点。', 'Qù. Míngtiān zǎoshang bā diǎn.', 'Ya. Besok pagi jam delapan.'],
-      ['Ana', '现在几点？', 'Xiànzài jǐ diǎn?', 'Sekarang jam berapa?'],
-      ['小明', '现在晚上九点。', 'Xiànzài wǎnshang jiǔ diǎn.', 'Sekarang malam jam sembilan.'],
-      ['Ana', '明天见！', 'Míngtiān jiàn!', 'Sampai besok!'],
+      ['小明', '今天几月几号？', 'Jīntiān jǐ yuè jǐ hào?', 'Hari ini tanggal berapa?'],
+      ['Ana', '今天九月一号。', 'Jīntiān jiǔyuè yī hào.', 'Hari ini tanggal 1 September.'],
+      ['小明', '今天是星期几？', 'Jīntiān shì xīngqī jǐ?', 'Hari ini hari apa?'],
+      ['Ana', '星期六。今天是我的生日！', 'Xīngqīliù. Jīntiān shì wǒ de shēngrì!', 'Hari Sabtu. Hari ini ulang tahun saya!'],
+      ['小明', '太好了！晚上我们喝茶吧！', 'Tài hǎo le! Wǎnshang wǒmen hē chá ba!', 'Bagus sekali! Nanti malam kita minum teh, yuk!'],
+      ['Ana', '好，晚上见！', 'Hǎo, wǎnshang jiàn!', 'Baik, sampai nanti malam!'],
     ],
   },
 ];

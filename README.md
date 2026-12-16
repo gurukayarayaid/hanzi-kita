@@ -7,12 +7,13 @@ Tidak ada server atau basis data. Semua progres belajar disimpan di `localStorag
 ## Fitur
 
 - **Menu bawah bergaya aplikasi ponsel**: Belajar, Ulangi, Cerita, dan Profil.
-- **Jalur belajar bertahap**: 3 bab berisi 6 pelajaran (Pinyin & Nada, Sapaan Pertama, Angka 1–10, Keluarga & Teman, Makan & Minum, Waktu & Sehari-hari). Pelajaran berikutnya terbuka setelah pelajaran sebelumnya selesai.
-- **Cerita pendek**: 3 dialog singkat yang memakai kosakata dari pelajaran.
-- **50 kosakata** dengan pinyin, arti, contoh kalimat, terjemahan, dan tombol pelafalan.
-- **Peta nada** interaktif untuk membedakan nada 1–4.
-- **Latihan bicara (pit stop)**: setiap pelajaran menampilkan satu frasa untuk diucapkan, lengkap dengan contoh suara dan tombol tanda selesai manual.
-- **Tulis Hanzi**: 38 karakter dengan data goresan yang disimpan lokal di proyek.
+- **Alur belajar mirip HelloChinese**: kursus pinyin dulu, lalu bab berisi pelajaran pendek, dan tiap bab ditutup dengan **Pit stop** (satu bab cerita, satu latihan bicara, dan ulangan kosakata lama).
+- **Jalur belajar bertahap**: 4 bab berisi 8 pelajaran (Pinyin & Nada, Sapaan Pertama, Keluarga & Teman, Hewan Peliharaan, Makan & Minum, Angka 1–10, Waktu & Sehari-hari, Hari & Tanggal). Pelajaran berikutnya terbuka setelah pelajaran sebelumnya selesai.
+- **Cerita pendek**: 4 dialog singkat yang berlanjut dari bab ke bab dan memakai kosakata yang sudah dipelajari.
+- **66 kosakata** dengan pinyin, arti, contoh kalimat, terjemahan, dan tombol pelafalan.
+- **Peta bunyi dan peta nada**: awalan, akhiran, bunyi yang mirip, serta nada 1–4 untuk pelajaran Pinyin.
+- **Latihan bicara**: setiap pelajaran dan setiap Pit stop menampilkan satu frasa untuk diucapkan, lengkap dengan contoh suara dan tombol tanda selesai manual.
+- **Tulis Hanzi**: 51 karakter dengan data goresan yang disimpan lokal di proyek.
   - Mode **Tebalkan**: garis bayangan karakter tetap terlihat sebagai panduan.
   - Mode **Uji ingatan**: garis bantuan disembunyikan.
   - Petunjuk goresan, animasi urutan goresan, hitungan kesalahan, dan umpan balik setelah selesai.
@@ -78,7 +79,7 @@ Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. 
 
 ## Mengubah materi
 
-- **Pelajaran, bab (`units`), cerita (`stories`), kosakata, frasa latihan bicara (`speaking`), dan daftar hanzi** ada di `src/data.js`.
+- **Pelajaran, bab (`units` berisi `lessonIds` dan `pitStop`), cerita (`stories`), kosakata, frasa latihan bicara (`speaking`), peta bunyi (`soundBoard`), dan daftar hanzi** ada di `src/data.js`.
 - **Data goresan hanzi** ada di `public/hanzi-data/{hanzi}.json`. Data ini berasal dari paket npm `hanzi-writer-data`. Jika menambah karakter baru, tambahkan juga entri karakter di `src/data.js` dan salin file JSON-nya ke folder tersebut.
 - **Tampilan** ada di `src/styles.css` dan file-file di `src/views/`.
 - **Progres dan XP** diatur di `src/store.js`.
@@ -92,7 +93,7 @@ Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. 
 ├─ public/
 │  ├─ favicon.svg
 │  ├─ .nojekyll
-│  └─ hanzi-data/                 # 38 data goresan + lisensi Arphic
+│  └─ hanzi-data/                 # 51 data goresan + lisensi Arphic
 ├─ src/
 │  ├─ main.js                     # Router hash dan kerangka halaman
 │  ├─ data.js                     # Materi pelajaran dan daftar hanzi
@@ -115,7 +116,8 @@ Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. 
 ## Catatan
 
 - Navigasi memakai hash (`#/belajar`, `#/ulangi`, `#/cerita`, `#/profil`, `#/materi`, `#/materi/{id}`, `#/cerita/{id}`, `#/tulis`, `#/kuis`), sehingga halaman aman dimuat ulang di GitHub Pages tanpa pengaturan rewrite.
-- **Latihan bicara** tidak merekam atau memeriksa suara. Pengguna mendengar contoh, mengucapkan frasa, lalu menekan tombol tanda selesai sendiri. Frasa ada di kolom `speaking` tiap pelajaran di `src/data.js`.
+- **Latihan bicara** dan **Pit stop** tidak merekam atau memeriksa suara. Pengguna mendengar contoh, mengucapkan frasa, lalu menekan tombol tanda selesai sendiri. Frasa pelajaran ada di kolom `speaking` tiap pelajaran, sedangkan frasa Pit stop ada di `units[].pitStop.speaking` di `src/data.js`.
+- **Pit stop** adalah penutup tiap bab di halaman Belajar. Isinya cerita bab itu, satu frasa latihan bicara, dan daftar kosakata lama untuk diulang. Tanda selesainya disimpan di `localStorage` sebagai `pitStopsDone`.
 - **Pelafalan** memakai Web Speech API bawaan browser (`speechSynthesis`, bahasa `zh-CN`). Kualitas dan ketersediaan suara Mandarin bergantung pada browser dan suara yang terpasang di perangkat. Jika tidak ada suara Mandarin, teks dan pinyin tetap bisa dipelajari; pasang paket suara Mandarin di sistem atau gunakan browser lain.
 - **Progres** hanya tersimpan di browser yang dipakai. Membuka di perangkat lain akan mulai dari nol. Tombol **Atur ulang progres** ada di bagian bawah halaman.
 - Latihan menulis membutuhkan JavaScript aktif dan koneksi saat pertama memuat halaman (untuk mengambil berkas aplikasi dan data goresan).
