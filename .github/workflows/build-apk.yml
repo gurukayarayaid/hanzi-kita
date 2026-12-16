@@ -34,7 +34,7 @@ jobs:
         run: |
           SDKMGR=$(ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
           echo "sdkmanager=$SDKMGR"
-          yes | "$SDKMGR" "platforms;android-36" "build-tools;36.0.0" || true
+          yes | "$SDKMGR" "platforms;android-37" "build-tools;37.0.0" || true
 
       - name: Bangun situs
         run: npm run build
