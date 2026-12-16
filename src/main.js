@@ -12,21 +12,26 @@ import {
   showToast,
   openConfirmDialog,
 } from './ui.js';
-import { renderHome } from './views/home.js';
+import { renderPath } from './views/path.js';
 import { renderLessons, renderLessonDetail, renderNotFound } from './views/lessons.js';
 import { renderWriting } from './views/writing.js';
 import { renderQuiz } from './views/quiz.js';
+import { renderReview } from './views/review.js';
+import { renderStories, renderStory } from './views/stories.js';
+import { renderProfile } from './views/profile.js';
 
 const app = document.getElementById('app');
 
+// Empat menu utama, mengikuti pola aplikasi belajar bahasa di ponsel:
+// jalur belajar, ulangi, cerita, dan profil.
 const NAV_ITEMS = [
-  { id: 'beranda', label: 'Beranda', href: '#/beranda', icon: 'home' },
-  { id: 'materi', label: 'Materi', href: '#/materi', icon: 'book' },
-  { id: 'tulis', label: 'Tulis Hanzi', href: '#/tulis', icon: 'brush' },
-  { id: 'kuis', label: 'Kuis', href: '#/kuis', icon: 'quiz' },
+  { id: 'belajar', label: 'Belajar', href: '#/belajar', icon: 'map' },
+  { id: 'ulangi', label: 'Ulangi', href: '#/ulangi', icon: 'refresh' },
+  { id: 'cerita', label: 'Cerita', href: '#/cerita', icon: 'chat' },
+  { id: 'profil', label: 'Profil', href: '#/profil', icon: 'user' },
 ];
 
-let activeNav = 'beranda';
+let activeNav = 'belajar';
 let activeCleanup = null;
 let pendingToast = null;
 
@@ -34,25 +39,16 @@ function headerHtml() {
   const streak = currentStreak();
   const xp = xpTotal();
 
-  const nav = NAV_ITEMS.map((item) => {
-    const isActive = item.id === activeNav;
-    return `<a class="nav-link ${isActive ? 'is-active' : ''}" href="${item.href}" ${isActive ? 'aria-current="page"' : ''}>
-      ${icon(item.icon, 20)}
-      <span>${item.label}</span>
-    </a>`;
-  }).join('');
-
   return `
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="#/beranda" aria-label="Hanzi Kita, kembali ke beranda">
+        <a class="brand" href="#/belajar" aria-label="Hanzi Kita, kembali ke jalur belajar">
           <span class="brand-seal" aria-hidden="true">汉</span>
           <span class="brand-text">
             <span class="brand-name">Hanzi Kita</span>
             <span class="brand-sub">Mandarin untuk pemula</span>
           </span>
         </a>
-        <nav class="main-nav" aria-label="Navigasi utama">${nav}</nav>
         <div class="header-tools">
           <span class="xp-pill" title="Total pengalaman belajar">${icon('star', 15)}<span>${xp} XP</span></span>
           <span class="streak-pill" title="Runtunan hari belajar">${icon('flame', 16)}<span>${streak} hari</span></span>
@@ -61,18 +57,31 @@ function headerHtml() {
     </header>`;
 }
 
+function tabBarHtml() {
+  const tabs = NAV_ITEMS.map((item) => {
+    const isActive = item.id === activeNav;
+    return `<a class="tab-item ${isActive ? 'is-active' : ''}" href="${item.href}" ${isActive ? 'aria-current="page"' : ''}>
+      <span class="tab-icon">${icon(item.icon, 22)}</span>
+      <span class="tab-label">${item.label}</span>
+    </a>`;
+  }).join('');
+
+  return `<nav class="tab-bar" aria-label="Menu utama">${tabs}</nav>`;
+}
+
 function footerHtml() {
   return `
     <footer class="site-footer">
       <div class="footer-inner">
         <div class="footer-brand-block">
-          <a class="footer-brand" href="#/beranda"><span class="brand-seal brand-seal-sm" aria-hidden="true">汉</span><span>Hanzi Kita</span></a>
+          <a class="footer-brand" href="#/belajar"><span class="brand-seal brand-seal-sm" aria-hidden="true">汉</span><span>Hanzi Kita</span></a>
           <p>Belajar Mandarin sedikit demi sedikit. Progres tersimpan di perangkat ini.</p>
         </div>
         <div class="footer-links">
-          <a href="#/materi">Materi</a>
-          <a href="#/tulis">Tulis Hanzi</a>
-          <a href="#/kuis">Kuis</a>
+          <a href="#/belajar">Belajar</a>
+          <a href="#/ulangi">Ulangi</a>
+          <a href="#/cerita">Cerita</a>
+          <a href="#/profil">Profil</a>
           <button type="button" class="link-btn" data-action="reset-progress">Atur ulang progres</button>
         </div>
       </div>
@@ -93,29 +102,44 @@ function parseRoute() {
       }
     });
 
-  if (segments.length === 0 || segments[0] === 'beranda') return { name: 'home' };
+  if (segments.length === 0 || segments[0] === 'beranda' || segments[0] === 'belajar') {
+    return { name: 'path' };
+  }
   if (segments[0] === 'materi') {
     return segments[1] ? { name: 'lesson', id: segments[1] } : { name: 'lessons' };
   }
   if (segments[0] === 'tulis') {
     return { name: 'writing', setId: segments[1] ?? 'semua' };
   }
+  if (segments[0] === 'ulangi') return { name: 'review' };
   if (segments[0] === 'kuis') return { name: 'quiz' };
+  if (segments[0] === 'cerita') {
+    return segments[1] ? { name: 'story', id: segments[1] } : { name: 'stories' };
+  }
+  if (segments[0] === 'profil') return { name: 'profile' };
   return { name: 'notFound' };
 }
 
 function viewForRoute(route) {
   switch (route.name) {
-    case 'home':
-      return renderHome();
+    case 'path':
+      return renderPath();
     case 'lessons':
       return renderLessons();
     case 'lesson':
       return renderLessonDetail(route.id);
     case 'writing':
       return renderWriting(route.setId);
+    case 'review':
+      return renderReview();
     case 'quiz':
       return renderQuiz();
+    case 'stories':
+      return renderStories();
+    case 'story':
+      return renderStory(route.id);
+    case 'profile':
+      return renderProfile();
     default:
       return renderNotFound();
   }
@@ -139,6 +163,7 @@ function renderRoute() {
     <div id="site-header-slot">${headerHtml()}</div>
     <main id="konten" class="page" tabindex="-1">${view.html}</main>
     ${footerHtml()}
+    ${tabBarHtml()}
     <div id="dialog-root"></div>
     <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>`;
 
@@ -182,8 +207,8 @@ async function handleResetProgress() {
   pendingToast = { message: 'Progres sudah diatur ulang. Mulai lagi dari awal, yuk!', tone: 'success' };
 
   const route = parseRoute();
-  if (route.name === 'home') renderRoute();
-  else window.location.hash = '#/beranda';
+  if (route.name === 'profile' || route.name === 'path') renderRoute();
+  else window.location.hash = '#/belajar';
 }
 
 /* ---------- Event global ---------- */
@@ -220,6 +245,6 @@ subscribe(updateHeader);
 window.addEventListener('hashchange', renderRoute);
 
 if (!window.location.hash) {
-  window.history.replaceState(null, '', '#/beranda');
+  window.history.replaceState(null, '', '#/belajar');
 }
 renderRoute();

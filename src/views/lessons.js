@@ -84,7 +84,7 @@ export function renderLessons() {
 
   return {
     title: 'Materi Belajar',
-    activeNav: 'materi',
+    activeNav: 'belajar',
     html: `
       <section class="page-head">
         <div class="page-head-copy">
@@ -162,7 +162,7 @@ export function renderLessonDetail(id) {
   if (!lesson) {
     return {
       title: 'Pelajaran tidak ditemukan',
-      activeNav: 'materi',
+      activeNav: 'belajar',
       html: `
         <section class="empty-state panel">
           <span class="empty-icon">${icon('book', 34)}</span>
@@ -297,7 +297,7 @@ export function renderLessonDetail(id) {
 
   return {
     title: lesson.title,
-    activeNav: 'materi',
+    activeNav: 'belajar',
     html,
     mount(root) {
       const panel = root.querySelector('[data-complete-panel]');
@@ -321,7 +321,7 @@ export function renderLessonDetail(id) {
 export function renderNotFound() {
   return {
     title: 'Halaman tidak ditemukan',
-    activeNav: 'beranda',
+    activeNav: 'belajar',
     html: `
       <section class="empty-state panel">
         <span class="empty-icon">${icon('target', 34)}</span>

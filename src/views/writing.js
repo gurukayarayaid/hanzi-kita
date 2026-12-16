@@ -159,7 +159,7 @@ export function renderWriting(setId) {
 
   return {
     title: 'Tulis Hanzi',
-    activeNav: 'tulis',
+    activeNav: 'ulangi',
     html,
     mount(root) {
       const target = root.querySelector('#hanzi-target');

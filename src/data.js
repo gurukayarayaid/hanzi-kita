@@ -390,3 +390,101 @@ export function getLessonByHanziSet(setId) {
 export function getHanziSetLabel(setId) {
   return hanziSets.find((set) => set.id === setId)?.label ?? setId;
 }
+
+/* ---------- Jalur belajar ---------- */
+// Pelajaran dikelompokkan menjadi bab. Urutannya mengikuti alur aplikasi belajar
+// Mandarin populer: bunyi dulu, lalu sapaan, angka, keluarga, makanan, dan waktu.
+
+export const units = [
+  {
+    id: 'dasar-sapaan',
+    number: '1',
+    title: 'Dasar & Sapaan',
+    subtitle: 'Bunyi, nada, dan sapaan pertama',
+    accent: 'red',
+    lessonIds: ['pinyin', 'sapaan'],
+  },
+  {
+    id: 'angka-keluarga',
+    number: '2',
+    title: 'Angka & Keluarga',
+    subtitle: 'Hitung benda dan perkenalkan orang terdekat',
+    accent: 'jade',
+    lessonIds: ['angka', 'keluarga'],
+  },
+  {
+    id: 'makanan-waktu',
+    number: '3',
+    title: 'Makanan & Waktu',
+    subtitle: 'Pesan makanan dan bicara soal hari',
+    accent: 'gold',
+    lessonIds: ['makanan', 'waktu'],
+  },
+];
+
+export function getUnitForLesson(lessonId) {
+  return units.find((unit) => unit.lessonIds.includes(lessonId)) ?? null;
+}
+
+/* ---------- Cerita pendek ---------- */
+// Dialog singkat yang hanya memakai kosakata dari pelajaran di atas.
+
+export const stories = [
+  {
+    id: 'kenalan',
+    title: 'Kenalan di Kafe',
+    subtitle: 'Dua orang baru bertemu dan berkenalan.',
+    level: 'Bab 1',
+    char: '友',
+    accent: 'red',
+    lines: [
+      ['Ana', '你好！我叫 Ana。', 'Nǐ hǎo! Wǒ jiào Ana.', 'Halo! Nama saya Ana.'],
+      ['小明', '你好，Ana！我叫小明。', 'Nǐ hǎo, Ana! Wǒ jiào Xiǎomíng.', 'Halo, Ana! Nama saya Xiaoming.'],
+      ['Ana', '认识你很高兴。', 'Rènshi nǐ hěn gāoxìng.', 'Senang berkenalan denganmu.'],
+      ['小明', '我也是。你是学生吗？', 'Wǒ yě shì. Nǐ shì xuéshēng ma?', 'Saya juga. Apakah kamu murid?'],
+      ['Ana', '是，我是学生。', 'Shì, wǒ shì xuéshēng.', 'Ya, saya murid.'],
+    ],
+  },
+  {
+    id: 'makan-siang',
+    title: 'Makan Siang',
+    subtitle: 'Memesan makanan dan minuman sederhana.',
+    level: 'Bab 2',
+    char: '食',
+    accent: 'gold',
+    lines: [
+      ['小明', '你吃什么？', 'Nǐ chī shénme?', 'Kamu makan apa?'],
+      ['Ana', '我吃米饭和鸡蛋。', 'Wǒ chī mǐfàn hé jīdàn.', 'Saya makan nasi dan telur.'],
+      ['小明', '你喝茶吗？', 'Nǐ hē chá ma?', 'Apakah kamu minum teh?'],
+      ['Ana', '我喝水，谢谢。', 'Wǒ hē shuǐ, xièxie.', 'Saya minum air, terima kasih.'],
+    ],
+  },
+  {
+    id: 'besok-sekolah',
+    title: 'Besok ke Sekolah',
+    subtitle: 'Bicara tentang hari, jam, dan janji bertemu.',
+    level: 'Bab 3',
+    char: '时',
+    accent: 'jade',
+    lines: [
+      ['Ana', '明天你去学校吗？', 'Míngtiān nǐ qù xuéxiào ma?', 'Besok apakah kamu pergi ke sekolah?'],
+      ['小明', '去。明天早上八点。', 'Qù. Míngtiān zǎoshang bā diǎn.', 'Ya. Besok pagi jam delapan.'],
+      ['Ana', '现在几点？', 'Xiànzài jǐ diǎn?', 'Sekarang jam berapa?'],
+      ['小明', '现在晚上九点。', 'Xiànzài wǎnshang jiǔ diǎn.', 'Sekarang malam jam sembilan.'],
+      ['Ana', '明天见！', 'Míngtiān jiàn!', 'Sampai besok!'],
+    ],
+  },
+];
+
+for (const story of stories) {
+  story.lines = story.lines.map((row) => ({
+    speaker: row[0],
+    hanzi: row[1],
+    pinyin: row[2],
+    meaning: row[3],
+  }));
+}
+
+export function getStory(id) {
+  return stories.find((story) => story.id === id) ?? null;
+}

@@ -6,7 +6,9 @@ Tidak ada server atau basis data. Semua progres belajar disimpan di `localStorag
 
 ## Fitur
 
-- **6 pelajaran terstruktur**: Pinyin & Nada, Sapaan Pertama, Angka 1–10, Keluarga & Teman, Makan & Minum, serta Waktu & Sehari-hari.
+- **Menu bawah bergaya aplikasi ponsel**: Belajar, Ulangi, Cerita, dan Profil.
+- **Jalur belajar bertahap**: 3 bab berisi 6 pelajaran (Pinyin & Nada, Sapaan Pertama, Angka 1–10, Keluarga & Teman, Makan & Minum, Waktu & Sehari-hari). Pelajaran berikutnya terbuka setelah pelajaran sebelumnya selesai.
+- **Cerita pendek**: 3 dialog singkat yang memakai kosakata dari pelajaran.
 - **50 kosakata** dengan pinyin, arti, contoh kalimat, terjemahan, dan tombol pelafalan.
 - **Peta nada** interaktif untuk membedakan nada 1–4.
 - **Tulis Hanzi**: 38 karakter dengan data goresan yang disimpan lokal di proyek.
@@ -75,7 +77,7 @@ Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. 
 
 ## Mengubah materi
 
-- **Pelajaran, kosakata, dan daftar hanzi** ada di `src/data.js`.
+- **Pelajaran, bab (`units`), cerita (`stories`), kosakata, dan daftar hanzi** ada di `src/data.js`.
 - **Data goresan hanzi** ada di `public/hanzi-data/{hanzi}.json`. Data ini berasal dari paket npm `hanzi-writer-data`. Jika menambah karakter baru, tambahkan juga entri karakter di `src/data.js` dan salin file JSON-nya ke folder tersebut.
 - **Tampilan** ada di `src/styles.css` dan file-file di `src/views/`.
 - **Progres dan XP** diatur di `src/store.js`.
@@ -98,17 +100,20 @@ Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. 
 │  ├─ icons.js                    # Ikon SVG
 │  ├─ styles.css
 │  └─ views/
-│     ├─ home.js
-│     ├─ lessons.js
-│     ├─ writing.js
-│     └─ quiz.js
+│     ├─ path.js                  # Jalur belajar per bab
+│     ├─ lessons.js               # Daftar materi dan detail pelajaran
+│     ├─ review.js                # Halaman Ulangi
+│     ├─ stories.js               # Daftar dan isi cerita
+│     ├─ profile.js               # Halaman Profil
+│     ├─ writing.js               # Latihan menulis hanzi
+│     └─ quiz.js                  # Kuis kilat
 ├─ package.json
 └─ vite.config.js
 ```
 
 ## Catatan
 
-- Navigasi memakai hash (`#/materi`, `#/tulis`, `#/kuis`), sehingga halaman aman dimuat ulang di GitHub Pages tanpa pengaturan rewrite.
+- Navigasi memakai hash (`#/belajar`, `#/ulangi`, `#/cerita`, `#/profil`, `#/materi`, `#/materi/{id}`, `#/cerita/{id}`, `#/tulis`, `#/kuis`), sehingga halaman aman dimuat ulang di GitHub Pages tanpa pengaturan rewrite.
 - **Pelafalan** memakai Web Speech API bawaan browser (`speechSynthesis`, bahasa `zh-CN`). Kualitas dan ketersediaan suara Mandarin bergantung pada browser dan suara yang terpasang di perangkat. Jika tidak ada suara Mandarin, teks dan pinyin tetap bisa dipelajari; pasang paket suara Mandarin di sistem atau gunakan browser lain.
 - **Progres** hanya tersimpan di browser yang dipakai. Membuka di perangkat lain akan mulai dari nol. Tombol **Atur ulang progres** ada di bagian bawah halaman.
 - Latihan menulis membutuhkan JavaScript aktif dan koneksi saat pertama memuat halaman (untuk mengambil berkas aplikasi dan data goresan).

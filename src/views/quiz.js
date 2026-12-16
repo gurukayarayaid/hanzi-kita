@@ -94,7 +94,7 @@ export function renderQuiz() {
 
   return {
     title: 'Kuis Kilat',
-    activeNav: 'quiz',
+    activeNav: 'ulangi',
     html,
     mount(root) {
       const container = root.querySelector('[data-quiz]');
