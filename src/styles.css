@@ -5731,8 +5731,8 @@ a.path-node-link:hover {
 }
 
 .sound-chips {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
   gap: 8px;
 }
 
@@ -5740,14 +5740,15 @@ a.path-node-link:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 46px;
-  padding: 7px 11px;
+  min-width: 0;
+  padding: 7px 6px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-warm);
   color: var(--ink);
   font-size: 0.95rem;
   font-weight: 700;
+  text-align: center;
 }
 
 .sound-tricky {
@@ -5828,7 +5829,20 @@ a.path-node-link:hover {
 .pit-stop-grid {
   display: grid;
   grid-template-columns: 0.85fr 1.3fr 0.95fr;
+  grid-template-areas: "story speak review";
   gap: 14px;
+}
+
+.pit-stop-story {
+  grid-area: story;
+}
+
+.pit-stop-speak {
+  grid-area: speak;
+}
+
+.pit-stop-review {
+  grid-area: review;
 }
 
 .pit-stop-part {
@@ -5940,6 +5954,8 @@ a.path-node-link:hover {
 
 .pit-stop-words {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
   gap: 8px;
   margin: 4px 0 0;
   padding: 0;
@@ -5948,6 +5964,8 @@ a.path-node-link:hover {
 
 .pit-stop-word {
   display: grid;
+  align-content: start;
+  min-width: 0;
   gap: 1px;
   padding: 9px 11px;
   border-radius: 12px;
@@ -5990,11 +6008,10 @@ a.path-node-link:hover {
 
 @media (max-width: 980px) {
   .pit-stop-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .pit-stop-speak {
-    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "story review"
+      "speak speak";
   }
 }
 
@@ -6005,6 +6022,10 @@ a.path-node-link:hover {
 
   .pit-stop-grid {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "story"
+      "speak"
+      "review";
   }
 
   .sound-board {
@@ -6014,5 +6035,16 @@ a.path-node-link:hover {
   .sound-tricky-row {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+
+  .sound-chips {
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    gap: 7px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pit-stop-words {
+    grid-template-columns: 1fr;
   }
 }
