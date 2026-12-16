@@ -1,0 +1,19 @@
+{
+  "name": "hanzi-kita",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplikasi belajar bahasa Mandarin untuk pemula, dengan latihan menulis Hanzi di layar sentuh.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "hanzi-writer": "^3.7.3"
+  },
+  "devDependencies": {
+    "hanzi-writer-data": "^2.0.1",
+    "vite": "^8.4.4"
+  }
+}
