@@ -17,7 +17,7 @@ Tidak ada server atau basis data. Semua progres belajar disimpan di `localStorag
 - **Kuis kilat**: 10 soal acak pilihan ganda tentang arti, pinyin, dan bentuk hanzi.
 - **Progres belajar**: pelajaran selesai, hanzi dikuasai, XP, skor terbaik kuis, dan runtunan hari belajar.
 - **Tampilan responsif** untuk ponsel, tablet, dan desktop.
-- **Siap GitHub Pages** dengan alamat relatif (`base: './'`) dan workflow deploy otomatis.
+- **Siap GitHub Pages** dengan alamat relatif (`base: './'`), jadi situs berjalan di subfolder seperti `/hanzi-kita/`.
 
 ## Menjalankan di komputer
 
@@ -39,36 +39,39 @@ npm run preview
 
 ## Publikasi ke GitHub Pages
 
-### Cara otomatis (disarankan)
+Situs terbit di <https://gurukayarayaid.github.io/hanzi-kita/>.
 
-1. Buat repositori baru yang kosong di GitHub, misalnya `hanzi-kita`. Jangan centang "Add a README".
-2. Di folder proyek ini, jalankan:
+Branch `main` berisi kode sumber. Branch `gh-pages` berisi hasil build, dan GitHub Pages menyajikan isi branch itu.
 
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Buat aplikasi Hanzi Kita"
-   git remote add origin https://github.com/USERNAME/NAMA-REPO.git
-   git push -u origin main
-   ```
+### Memperbarui situs
 
-   Ganti `USERNAME` dan `NAMA-REPO` sesuai milikmu.
+Setiap kali materi atau tampilan diubah, bangun ulang lalu unggah hasil build:
 
-3. Buka repositori di GitHub, lalu masuk ke **Settings → Pages**.
-4. Pada **Build and deployment → Source**, pilih **GitHub Actions**.
-5. Workflow `.github/workflows/deploy.yml` akan berjalan setiap kali ada push ke branch `main`. Tunggu sampai proses selesai, lalu buka:
+```bash
+npm run build
+TMP=$(mktemp -d)
+cp -r dist/. "$TMP/"
+cd "$TMP"
+git init -b gh-pages
+git add -A
+git commit -m "Bangun situs"
+git push -f https://github.com/gurukayarayaid/hanzi-kita.git gh-pages
+```
 
-   ```text
-   https://USERNAME.github.io/NAMA-REPO/
-   ```
+Tunggu satu sampai dua menit, lalu muat ulang situs.
 
-Jika branch utamamu bernama `master`, ubah `branches: [main]` di `.github/workflows/deploy.yml` menjadi `branches: [master]`.
+### Deploy otomatis dengan GitHub Actions (opsional)
 
-Workflow memakai `npm ci`, jadi `package-lock.json` harus ikut di-commit (file itu sudah ada di proyek).
+Proyek ini menyertakan `.github/workflows/deploy.yml`. Workflow itu baru bisa di-push jika akun `gh` punya izin `workflow`:
 
-### Alternatif tanpa GitHub Actions
+```bash
+gh auth refresh -h github.com -s workflow
+git add -f .github/workflows/deploy.yml
+git commit -m "Tambah workflow deploy"
+git push
+```
 
-Jalankan `npm run build`, lalu unggah seluruh isi folder `dist/` ke hosting statis apa pun (Netlify Drop, Cloudflare Pages, atau branch `gh-pages`). Semua alamat aset dan data goresan memakai alamat relatif, jadi situs tetap berjalan di subfolder seperti `/nama-repo/`.
+Setelah itu, ubah **Settings → Pages → Source** menjadi **GitHub Actions**. Workflow memakai `npm ci`, jadi `package-lock.json` harus ikut di-commit.
 
 ## Mengubah materi
 
@@ -81,7 +84,7 @@ Jalankan `npm run build`, lalu unggah seluruh isi folder `dist/` ke hosting stat
 
 ```text
 .
-├─ .github/workflows/deploy.yml   # Deploy otomatis ke GitHub Pages
+├─ .github/workflows/deploy.yml   # Deploy otomatis (opsional, lihat bagian publikasi)
 ├─ index.html
 ├─ public/
 │  ├─ favicon.svg
