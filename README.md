@@ -11,6 +11,7 @@ Tidak ada server atau basis data. Semua progres belajar disimpan di `localStorag
 - **Jalur belajar bertahap**: 7 bab berisi 15 pelajaran. Bab 1–4 memuat materi dasar (Pinyin & Nada, Sapaan, Keluarga & Hewan, Makanan & Angka, Waktu & Tanggal). Bab 5–7 melengkapi materi dengan rangkuman Mandarin Dasar: Tata Bahasa Dasar, Aspek Waktu & Kata Kerja Bantu, Kata Penghubung & Kalimat Majemuk, Percakapan di Restoran, Kata Kerja Umum, Kata Sifat Umum, dan Kata Tanya. Pelajaran berikutnya terbuka setelah pelajaran sebelumnya selesai.
 - **Cerita pendek**: 7 dialog singkat yang berlanjut dari bab ke bab dan memakai kosakata yang sudah dipelajari.
 - **155 kosakata** dengan pinyin, arti, contoh kalimat, terjemahan, dan tombol pelafalan.
+- **Pelafalan selalu berbunyi**: aplikasi memakai suara Mandarin bawaan perangkat bila ada. Bila perangkat tidak punya suara Mandarin, tombol suara memutar audio lokal dari `public/audio/` (368 berkas MP3 untuk kosakata, contoh kalimat, frasa, nada, cerita, dan hanzi).
 - **Peta bunyi dan peta nada**: awalan, akhiran, bunyi yang mirip, serta nada 1–4 untuk pelajaran Pinyin.
 - **Latihan bicara**: setiap pelajaran dan setiap Pit stop menampilkan satu frasa untuk diucapkan, lengkap dengan contoh suara dan tombol tanda selesai manual.
 - **Tulis Hanzi**: 109 karakter dengan data goresan yang disimpan lokal di proyek.
@@ -19,6 +20,7 @@ Tidak ada server atau basis data. Semua progres belajar disimpan di `localStorag
   - Petunjuk goresan, animasi urutan goresan, hitungan kesalahan, dan umpan balik setelah selesai.
   - Bisa ditulis dengan jari atau stylus di ponsel/tablet, atau dengan mouse di komputer.
 - **Kuis kilat**: 10 soal acak pilihan ganda tentang arti, pinyin, dan bentuk hanzi.
+- **Ulangi terarah (pengulangan berjeda)**: aplikasi mencatat benar/salah tiap kosakata. Halaman Ulangi lalu memprioritaskan kata yang pernah salah atau belum pernah benar, dan menjadwalkan kata yang sudah benar untuk diulang 1, 3, 7, 14, atau 30 hari kemudian.
 - **Progres belajar**: pelajaran selesai, hanzi dikuasai, XP, skor terbaik kuis, dan runtunan hari belajar.
 - **Tampilan responsif** untuk ponsel, tablet, dan desktop.
 - **Siap GitHub Pages** dengan alamat relatif (`base: './'`), jadi situs berjalan di subfolder seperti `/hanzi-kita/`.
@@ -97,12 +99,16 @@ APK Android (debug) tersedia di halaman rilis: <https://github.com/gurukayarayai
 ├─ public/
 │  ├─ favicon.svg
 │  ├─ .nojekyll
+│  ├─ audio/                      # MP3 pelafalan lokal + index.json
 │  └─ hanzi-data/                 # 109 data goresan + lisensi Arphic
+├─ scripts/
+│  └─ generate-audio.mjs          # Pembuat audio pelafalan lokal
 ├─ src/
 │  ├─ main.js                     # Router hash dan kerangka halaman
 │  ├─ data.js                     # Materi pelajaran dan daftar hanzi
 │  ├─ data-tambahan.js            # Materi tambahan dari rangkuman Mandarin Dasar v2
 │  ├─ store.js                    # Progres di localStorage
+│  ├─ srs.js                      # Pengulangan berjeda: pilih kata yang perlu diulang
 │  ├─ ui.js                       # Suara, toast, dialog
 │  ├─ icons.js                    # Ikon SVG
 │  ├─ styles.css
@@ -120,10 +126,10 @@ APK Android (debug) tersedia di halaman rilis: <https://github.com/gurukayarayai
 
 ## Catatan
 
-- Navigasi memakai hash (`#/belajar`, `#/ulangi`, `#/cerita`, `#/profil`, `#/materi`, `#/materi/{id}`, `#/cerita/{id}`, `#/tulis`, `#/kuis`), sehingga halaman aman dimuat ulang di GitHub Pages tanpa pengaturan rewrite.
+- Navigasi memakai hash (`#/belajar`, `#/ulangi`, `#/ulangi/fokus`, `#/cerita`, `#/profil`, `#/materi`, `#/materi/{id}`, `#/cerita/{id}`, `#/tulis`, `#/kuis`), sehingga halaman aman dimuat ulang di GitHub Pages tanpa pengaturan rewrite.
 - **Latihan bicara** dan **Pit stop** tidak merekam atau memeriksa suara. Pengguna mendengar contoh, mengucapkan frasa, lalu menekan tombol tanda selesai sendiri. Frasa pelajaran ada di kolom `speaking` tiap pelajaran, sedangkan frasa Pit stop ada di `units[].pitStop.speaking` di `src/data.js`.
 - **Pit stop** adalah penutup tiap bab di halaman Belajar. Isinya cerita bab itu, satu frasa latihan bicara, dan daftar kosakata lama untuk diulang. Tanda selesainya disimpan di `localStorage` sebagai `pitStopsDone`.
-- **Pelafalan** memakai Web Speech API bawaan browser (`speechSynthesis`, bahasa `zh-CN`). Kualitas dan ketersediaan suara Mandarin bergantung pada browser dan suara yang terpasang di perangkat. Jika tidak ada suara Mandarin, teks dan pinyin tetap bisa dipelajari; pasang paket suara Mandarin di sistem atau gunakan browser lain.
+- **Pelafalan** memakai Web Speech API bawaan browser (`speechSynthesis`, bahasa `zh-CN`) bila perangkat punya suara Mandarin. Bila tidak ada, aplikasi memutar audio lokal dari `public/audio/` yang dipetakan lewat `public/audio/index.json`. Untuk membuat ulang audio setelah menambah teks baru, jalankan `node scripts/generate-audio.mjs`; berkas yang sudah ada dipakai ulang.
 - **Progres** hanya tersimpan di browser yang dipakai. Membuka di perangkat lain akan mulai dari nol. Tombol **Atur ulang progres** ada di bagian bawah halaman.
 - Latihan menulis membutuhkan JavaScript aktif dan koneksi saat pertama memuat halaman (untuk mengambil berkas aplikasi dan data goresan).
 

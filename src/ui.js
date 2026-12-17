@@ -17,12 +17,17 @@ export function escapeHtml(value = '') {
   });
 }
 
-/* ---------- Pelafalan dengan Web Speech API ---------- */
+/* ---------- Pelafalan: suara sistem, lalu audio lokal sebagai cadangan ---------- */
+
+const AUDIO_BASE = `${import.meta.env.BASE_URL || './'}audio/`;
 
 let cachedVoices = [];
+let audioIndex = null;
+let audioIndexPromise = null;
+let currentAudio = null;
 
 function refreshVoices() {
-  if (!('speechSynthesis' in window)) return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   cachedVoices = window.speechSynthesis.getVoices() || [];
 }
 
@@ -31,7 +36,52 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
 }
 
-export function speak(text) {
+// Peta teks -> nama berkas audio di public/audio/.
+function loadAudioIndex() {
+  if (audioIndexPromise) return audioIndexPromise;
+  audioIndexPromise = fetch(`${AUDIO_BASE}index.json`)
+    .then((response) => (response.ok ? response.json() : {}))
+    .then((data) => {
+      audioIndex = data && typeof data === 'object' ? data : {};
+      return audioIndex;
+    })
+    .catch(() => {
+      audioIndex = {};
+      return audioIndex;
+    });
+  return audioIndexPromise;
+}
+
+loadAudioIndex();
+
+function findChineseVoice() {
+  if (cachedVoices.length === 0) refreshVoices();
+  return (
+    cachedVoices.find((voice) => /^zh[-_]CN/i.test(voice.lang)) ||
+    cachedVoices.find((voice) => /^zh/i.test(voice.lang)) ||
+    cachedVoices.find((voice) => /chinese|mandarin|中文|普通话/i.test(voice.name)) ||
+    null
+  );
+}
+
+function cleanForSpeech(text) {
+  return String(text)
+    .replace(/[？?！!。，,、；;：:]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stopLocalAudio() {
+  if (!currentAudio) return;
+  try {
+    currentAudio.pause();
+  } catch {
+    // Abaikan bila elemen audio sudah tidak aktif.
+  }
+  currentAudio = null;
+}
+
+function speakWithSynthesis(clean, voice) {
   if (
     typeof window === 'undefined' ||
     !('speechSynthesis' in window) ||
@@ -41,21 +91,12 @@ export function speak(text) {
   }
 
   try {
-    const clean = String(text)
-      .replace(/[？?！!。，,、；;：:]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    stopLocalAudio();
     const utterance = new SpeechSynthesisUtterance(clean);
     utterance.lang = 'zh-CN';
     utterance.rate = 0.78;
     utterance.pitch = 1;
-
-    if (cachedVoices.length === 0) refreshVoices();
-    const chineseVoice =
-      cachedVoices.find((voice) => /^zh[-_]CN/i.test(voice.lang)) ||
-      cachedVoices.find((voice) => /^zh/i.test(voice.lang)) ||
-      cachedVoices.find((voice) => /chinese|mandarin|中文|普通话/i.test(voice.name));
-    if (chineseVoice) utterance.voice = chineseVoice;
+    if (voice) utterance.voice = voice;
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
@@ -63,6 +104,65 @@ export function speak(text) {
   } catch {
     return false;
   }
+}
+
+// Putar audio lokal. Mengembalikan true bila berkas untuk teks ini tersedia.
+function playLocalAudio(text) {
+  const file = audioIndex ? audioIndex[text] : null;
+  if (!file || typeof window === 'undefined' || typeof window.Audio !== 'function') return false;
+
+  try {
+    stopLocalAudio();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    const audio = new window.Audio(`${AUDIO_BASE}${file}`);
+    currentAudio = audio;
+    audio.addEventListener('ended', () => {
+      if (currentAudio === audio) currentAudio = null;
+    });
+    const started = audio.play();
+    if (started && typeof started.catch === 'function') {
+      started.catch(() => {
+        if (currentAudio === audio) currentAudio = null;
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function speak(text) {
+  const raw = String(text ?? '').trim();
+  const clean = cleanForSpeech(raw);
+  if (!clean) return false;
+
+  const canSynthesize =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance !== 'undefined';
+  const chineseVoice = canSynthesize ? findChineseVoice() : null;
+
+  // 1. Perangkat punya suara Mandarin: pakai suara sistem.
+  if (chineseVoice) return speakWithSynthesis(clean, chineseVoice);
+
+  // 2. Tidak ada suara Mandarin: pakai audio lokal sebagai cadangan.
+  if (audioIndex === null) {
+    // Indeks audio masih dimuat. Putar begitu siap.
+    loadAudioIndex().then((index) => {
+      if (index[raw] || index[clean]) {
+        playLocalAudio(index[raw] ? raw : clean);
+      } else if (canSynthesize) {
+        speakWithSynthesis(clean, null);
+      }
+    });
+    return true;
+  }
+
+  if (playLocalAudio(raw) || (clean !== raw && playLocalAudio(clean))) return true;
+
+  // 3. Audio lokal tidak tersedia untuk teks ini: coba suara sistem apa adanya.
+  if (canSynthesize) return speakWithSynthesis(clean, null);
+  return false;
 }
 
 export function speakButton(text, { label = '', extraClass = '' } = {}) {

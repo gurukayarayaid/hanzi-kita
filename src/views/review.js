@@ -9,6 +9,7 @@ import {
 } from '../store.js';
 import { icon } from '../icons.js';
 import { escapeHtml } from '../ui.js';
+import { reviewSummary } from '../srs.js';
 
 function taskCard({ href, iconName, accent, title, desc, meta, cta }) {
   return `
@@ -29,6 +30,57 @@ export function renderReview() {
   const mastered = masteredCount();
 
   const doneLessons = lessons.filter((lesson) => isLessonCompleted(lesson.id));
+  const plan = reviewSummary();
+
+  const hardestHtml = plan.hardest.length
+    ? `<div class="review-hard">
+        <p class="eyebrow">Kata tersulit</p>
+        <ul class="review-hard-list">
+          ${plan.hardest
+            .map(
+              (row) => `
+            <li>
+              <span class="review-hard-hanzi" lang="zh-CN">${escapeHtml(row.hanzi)}</span>
+              <span class="review-hard-copy"><strong>${escapeHtml(row.pinyin)}</strong><small>${escapeHtml(row.meaning)}</small></span>
+              <span class="review-hard-count">${row.wrong}× salah</span>
+            </li>`,
+            )
+            .join('')}
+        </ul>
+      </div>`
+    : '';
+
+  const planPanel =
+    plan.total === 0
+      ? `<section class="panel review-plan reveal" aria-labelledby="plan-heading">
+          <div class="review-plan-head">
+            <span class="icon-badge accent-red">${icon('refresh', 24)}</span>
+            <div class="review-plan-copy">
+              <p class="eyebrow">Pengulangan berjeda</p>
+              <h2 id="plan-heading">Ulangi terarah</h2>
+              <p>Kata yang pernah salah atau belum pernah benar muncul lebih dulu. Kata yang sudah benar dijadwalkan ulang 1, 3, 7, 14, atau 30 hari kemudian.</p>
+            </div>
+          </div>
+          <p class="review-empty">${icon('bulb', 16)} Selesaikan satu pelajaran dulu, lalu kosakatanya muncul di sini untuk diulang.</p>
+        </section>`
+      : `<section class="panel review-plan reveal" aria-labelledby="plan-heading">
+          <div class="review-plan-head">
+            <span class="icon-badge accent-red">${icon('refresh', 24)}</span>
+            <div class="review-plan-copy">
+              <p class="eyebrow">Pengulangan berjeda</p>
+              <h2 id="plan-heading">Ulangi terarah</h2>
+              <p>Kata yang pernah salah atau belum pernah benar muncul lebih dulu. Kata yang sudah benar dijadwalkan ulang 1, 3, 7, 14, atau 30 hari kemudian.</p>
+            </div>
+            <a class="btn btn-primary" href="#/ulangi/fokus">Mulai ulangi ${icon('arrowRight', 16)}</a>
+          </div>
+          <div class="review-plan-stats">
+            <div><span>Kata siap diulang</span><strong>${plan.planned}</strong></div>
+            <div><span>Pernah salah</span><strong>${plan.wrong}</strong></div>
+            <div><span>Belum pernah benar</span><strong>${plan.neverCorrect}</strong></div>
+            <div><span>Jatuh tempo hari ini</span><strong>${plan.dueNow}</strong></div>
+          </div>
+          ${hardestHtml}
+        </section>`;
   const repeatList = doneLessons.length
     ? `<ul class="repeat-list">
         ${doneLessons
@@ -62,6 +114,8 @@ export function renderReview() {
         <div class="review-stat"><span>Pelajaran selesai</span><strong>${completed} / ${lessons.length}</strong></div>
       </div>
     </section>
+
+    ${planPanel}
 
     <section class="review-grid" aria-label="Pilihan latihan ulangan">
       ${taskCard({

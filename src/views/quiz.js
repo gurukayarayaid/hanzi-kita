@@ -1,5 +1,11 @@
 import { allVocab } from '../data.js';
-import { getState, recordQuiz } from '../store.js';
+import {
+  getState,
+  recordQuiz,
+  recordVocabAnswer,
+  recordReviewSession,
+} from '../store.js';
+import { reviewWords, reviewSummary } from '../srs.js';
 import { icon } from '../icons.js';
 import { speakButton, escapeHtml } from '../ui.js';
 
@@ -11,6 +17,21 @@ const TYPE_META = {
   meaning: { eyebrow: 'Arti kata', prompt: 'Apa arti kata ini?' },
   pinyin: { eyebrow: 'Pelafalan', prompt: 'Bagaimana cara membaca kata ini?' },
   hanzi: { eyebrow: 'Bentuk hanzi', prompt: 'Hanzi mana yang sesuai dengan arti ini?' },
+};
+
+const MODE_META = {
+  kilat: {
+    title: 'Kuis Kilat',
+    eyebrow: 'Kuis kilat',
+    heading: 'Uji ingatan,<br><span class="text-accent">tanpa tekanan.</span>',
+    lead: 'Sepuluh soal acak tentang arti, pinyin, dan bentuk hanzi. Tidak ada batas waktu, jadi nikmati prosesnya.',
+  },
+  ulangi: {
+    title: 'Ulangi Terarah',
+    eyebrow: 'Ulangi terarah',
+    heading: 'Ulangi kata yang<br><span class="text-accent">paling perlu diingat.</span>',
+    lead: 'Kata yang pernah salah atau belum pernah benar muncul lebih dulu. Kata yang sudah benar dijadwalkan ulang 1, 3, 7, 14, atau 30 hari kemudian.',
+  },
 };
 
 function shuffle(items) {
@@ -34,17 +55,25 @@ function uniqueValues(pool, field) {
   return values;
 }
 
-function buildQuestions() {
-  // Satu hanzi hanya muncul sekali, walaupun dipakai di beberapa pelajaran.
+function uniqueByHanzi(words) {
   const seen = new Set();
-  const pool = [];
-  for (const word of shuffle(allVocab)) {
+  const out = [];
+  for (const word of words) {
     if (seen.has(word.hanzi)) continue;
     seen.add(word.hanzi);
-    pool.push(word);
+    out.push(word);
   }
+  return out;
+}
 
-  const chosen = pool.slice(0, TOTAL_QUESTIONS);
+function buildQuestions(mode) {
+  const allUnique = uniqueByHanzi(shuffle(allVocab));
+  // Mode ulangi: kata dipilih lewat jadwal pengulangan berjeda.
+  const chosen =
+    mode === 'ulangi'
+      ? uniqueByHanzi(reviewWords(TOTAL_QUESTIONS))
+      : allUnique.slice(0, TOTAL_QUESTIONS);
+
   const types = shuffle(chosen.map((_, index) => ['meaning', 'pinyin', 'hanzi'][index % 3]));
 
   return chosen.map((word, index) => {
@@ -52,7 +81,7 @@ function buildQuestions() {
     const field = type;
     const correctValue = word[field];
     const distractors = shuffle(
-      uniqueValues(pool, field).filter(
+      uniqueValues(allUnique, field).filter(
         (value) => String(value).toLowerCase() !== String(correctValue).toLowerCase(),
       ),
     ).slice(0, 3);
@@ -71,29 +100,52 @@ function buildQuestions() {
   });
 }
 
-export function renderQuiz() {
+function headStatsHtml(isReview, summary) {
+  if (isReview) {
+    return `
+      <div class="quiz-stats panel">
+        <div class="quiz-stat">
+          <span class="stat-icon accent-red">${icon('refresh', 20)}</span>
+          <div><span class="stat-label">Pernah salah</span><strong>${summary.wrong} kata</strong></div>
+        </div>
+        <div class="quiz-stat">
+          <span class="stat-icon accent-jade">${icon('target', 20)}</span>
+          <div><span class="stat-label">Belum pernah benar</span><strong>${summary.neverCorrect} kata</strong></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="quiz-stats panel">
+      <div class="quiz-stat">
+        <span class="stat-icon accent-gold">${icon('trophy', 20)}</span>
+        <div><span class="stat-label">Skor terbaik</span><strong data-quiz-best>${getState().quizBest} / ${TOTAL_QUESTIONS}</strong></div>
+      </div>
+      <div class="quiz-stat">
+        <span class="stat-icon accent-jade">${icon('refresh', 20)}</span>
+        <div><span class="stat-label">Sudah dicoba</span><strong><span data-quiz-attempts>${getState().quizAttempts}</span> kali</strong></div>
+      </div>
+    </div>`;
+}
+
+export function renderQuiz(mode = 'kilat') {
+  const isReview = mode === 'ulangi';
+  const meta = isReview ? MODE_META.ulangi : MODE_META.kilat;
+  const summary = isReview ? reviewSummary() : null;
+
   const html = `
     <section class="page-head quiz-head">
       <div class="page-head-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> Kuis kilat</p>
-        <h1>Uji ingatan,<br><span class="text-accent">tanpa tekanan.</span></h1>
-        <p class="page-lead">Sepuluh soal acak tentang arti, pinyin, dan bentuk hanzi. Tidak ada batas waktu, jadi nikmati prosesnya.</p>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> ${meta.eyebrow}</p>
+        <h1>${meta.heading}</h1>
+        <p class="page-lead">${meta.lead}</p>
       </div>
-      <div class="quiz-stats panel">
-        <div class="quiz-stat">
-          <span class="stat-icon accent-gold">${icon('trophy', 20)}</span>
-          <div><span class="stat-label">Skor terbaik</span><strong data-quiz-best>${getState().quizBest} / ${TOTAL_QUESTIONS}</strong></div>
-        </div>
-        <div class="quiz-stat">
-          <span class="stat-icon accent-jade">${icon('refresh', 20)}</span>
-          <div><span class="stat-label">Sudah dicoba</span><strong><span data-quiz-attempts>${getState().quizAttempts}</span> kali</strong></div>
-        </div>
-      </div>
+      ${headStatsHtml(isReview, summary)}
     </section>
     <div data-quiz></div>`;
 
   return {
-    title: 'Kuis Kilat',
+    title: meta.title,
     activeNav: 'ulangi',
     html,
     mount(root) {
@@ -105,6 +157,7 @@ export function renderQuiz() {
       let selectedIndex = null;
 
       const updateHeaderStats = () => {
+        if (isReview) return;
         const state = getState();
         const bestEl = root.querySelector('[data-quiz-best]');
         const attemptsEl = root.querySelector('[data-quiz-attempts]');
@@ -112,17 +165,56 @@ export function renderQuiz() {
         if (attemptsEl) attemptsEl.textContent = String(state.quizAttempts);
       };
 
+      const showEmpty = () => {
+        container.innerHTML = `
+          <section class="empty-state panel">
+            <span class="empty-icon">${icon('refresh', 34)}</span>
+            <p class="eyebrow">Belum ada kata untuk diulang</p>
+            <h1>Selesaikan satu pelajaran dulu.</h1>
+            <p>Setelah itu, kosakata dari pelajaran yang selesai muncul di sini dan dijadwalkan ulang secara bertahap.</p>
+            <a class="btn btn-primary" href="#/belajar">${icon('map', 18)} Ke jalur belajar</a>
+          </section>`;
+      };
+
       const showIntro = () => {
         const state = getState();
-        container.innerHTML = `
-          <div class="quiz-intro panel reveal">
+        const introArt = `
             <div class="quiz-intro-art" aria-hidden="true">
               <span class="quiz-art-circle"></span>
               <span class="quiz-art-char" lang="zh-CN">问</span>
               <span class="quiz-art-chip chip-a">nǐ hǎo</span>
               <span class="quiz-art-chip chip-b" lang="zh-CN">谢谢</span>
               <span class="quiz-art-spark">✦</span>
-            </div>
+            </div>`;
+
+        if (isReview) {
+          const plan = reviewSummary();
+          if (plan.total === 0) {
+            showEmpty();
+            return;
+          }
+          container.innerHTML = `
+            <div class="quiz-intro panel reveal">
+              ${introArt}
+              <div class="quiz-intro-copy">
+                <p class="eyebrow">Pengulangan berjeda</p>
+                <h2>Kata yang perlu diulang</h2>
+                <p>Kata yang pernah salah dan belum pernah benar muncul lebih dulu. Setiap jawaban benar menjadwalkan kata itu untuk diulang nanti.</p>
+                <ul class="quiz-facts">
+                  <li>${icon('check', 15)} ${plan.planned} kata dalam sesi ini</li>
+                  <li>${icon('refresh', 15)} ${plan.wrong} kata pernah salah</li>
+                  <li>${icon('target', 15)} ${plan.neverCorrect} kata belum pernah benar</li>
+                  <li>${icon('star', 15)} +${XP_PER_CORRECT} XP untuk setiap jawaban benar</li>
+                </ul>
+                <button type="button" class="btn btn-primary btn-lg" data-quiz-action="start">Mulai ulangi ${icon('arrowRight', 18)}</button>
+              </div>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="quiz-intro panel reveal">
+            ${introArt}
             <div class="quiz-intro-copy">
               <p class="eyebrow">Siap? Santai saja</p>
               <h2>Seberapa kuat ingatanmu?</h2>
@@ -210,7 +302,11 @@ export function renderQuiz() {
       };
 
       const startQuiz = () => {
-        questions = buildQuestions();
+        questions = buildQuestions(isReview ? 'ulangi' : 'kilat');
+        if (questions.length === 0) {
+          showEmpty();
+          return;
+        }
         index = 0;
         score = 0;
         answered = false;
@@ -223,48 +319,69 @@ export function renderQuiz() {
         const question = questions[index];
         answered = true;
         selectedIndex = optionIndex;
-        if (question.options[optionIndex]?.correct) score += 1;
+        const correct = Boolean(question.options[optionIndex]?.correct);
+        if (correct) score += 1;
+        // Simpan benar/salah tiap kosakata, baik di kuis kilat maupun ulangi terarah.
+        recordVocabAnswer(question.word.id, correct);
         showQuestion();
         container.querySelector('[data-quiz-action="next"]')?.focus({ preventScroll: true });
       };
 
       const finishQuiz = () => {
-        const { isNewBest } = recordQuiz(score, TOTAL_QUESTIONS);
-        const state = getState();
-        updateHeaderStats();
+        let isNewBest = false;
+        if (isReview) {
+          recordReviewSession(score);
+        } else {
+          ({ isNewBest } = recordQuiz(score));
+          updateHeaderStats();
+        }
 
-        const percent = Math.round((score / questions.length) * 100);
+        const state = getState();
+        const total = questions.length;
+        const xp = score * XP_PER_CORRECT;
+        const percent = Math.round((score / total) * 100);
         let title = 'Tidak apa-apa, coba lagi!';
-        let message =
-          'Tidak masalah. Baca ulang kosakata dan pinyin di halaman Materi, lalu coba kuis lagi.';
+        let message = isReview
+          ? 'Kata yang tadi salah akan muncul lagi di sesi berikutnya. Ulangi sebentar lagi, ya.'
+          : 'Tidak masalah. Baca ulang kosakata dan pinyin di halaman Materi, lalu coba kuis lagi.';
         if (percent === 100) {
           title = 'Sempurna!';
-          message = 'Semua jawaban benar. Kosakata dan pinyinmu sudah makin kuat.';
+          message = isReview
+            ? 'Semua kata benar. Kata-kata ini akan diulang lagi sesuai jadwal.'
+            : 'Semua jawaban benar. Kosakata dan pinyinmu sudah makin kuat.';
         } else if (percent >= 80) {
           title = 'Luar biasa!';
-          message = 'Hampir sempurna! Pelajari lagi soal yang tadi keliru, lalu coba lagi.';
+          message = isReview
+            ? 'Hampir sempurna! Kata yang tadi keliru akan segera muncul lagi.'
+            : 'Hampir sempurna! Pelajari lagi soal yang tadi keliru, lalu coba lagi.';
         } else if (percent >= 60) {
           title = 'Kerja bagus!';
-          message = 'Dasarnya sudah kuat. Baca ulang beberapa kosakata, lalu ulangi kuis.';
+          message = isReview
+            ? 'Dasarnya sudah kuat. Kata yang tadi keliru akan segera muncul lagi.'
+            : 'Dasarnya sudah kuat. Baca ulang beberapa kosakata, lalu ulangi kuis.';
         }
 
         container.innerHTML = `
           <section class="quiz-result panel reveal" aria-labelledby="result-title">
-            <div class="result-ring" style="--value:${percent * 3.6}deg" role="img" aria-label="Skor ${score} dari ${questions.length}">
-              <div class="ring-inner"><strong>${score}</strong><span>/ ${questions.length}</span></div>
+            <div class="result-ring" style="--value:${percent * 3.6}deg" role="img" aria-label="Skor ${score} dari ${total}">
+              <div class="ring-inner"><strong>${score}</strong><span>/ ${total}</span></div>
             </div>
             <div class="result-copy">
-              <p class="eyebrow">Kuis selesai</p>
+              <p class="eyebrow">${isReview ? 'Ulangi terarah selesai' : 'Kuis selesai'}</p>
               <h2 id="result-title">${title}</h2>
               <p>${message}</p>
               <div class="result-badges">
-                <span class="badge-xp">${icon('star', 15)} +${score * XP_PER_CORRECT} XP</span>
-                ${isNewBest ? `<span class="badge-new">${icon('trophy', 15)} Rekor baru!</span>` : ''}
-                <span>Skor terbaik ${state.quizBest} / ${questions.length}</span>
+                <span class="badge-xp">${icon('star', 15)} +${xp} XP</span>
+                ${isReview ? '' : isNewBest ? `<span class="badge-new">${icon('trophy', 15)} Rekor baru!</span>` : ''}
+                ${
+                  isReview
+                    ? `<span>${state.reviewSessions} sesi ulangi selesai</span>`
+                    : `<span>Skor terbaik ${state.quizBest} / ${total}</span>`
+                }
               </div>
               <div class="result-actions">
-                <button type="button" class="btn btn-primary" data-quiz-action="restart">${icon('refresh', 18)} Ulangi kuis</button>
-                <a class="btn btn-outline" href="#/materi">Kembali ke materi</a>
+                <button type="button" class="btn btn-primary" data-quiz-action="restart">${icon('refresh', 18)} ${isReview ? 'Ulangi sesi' : 'Ulangi kuis'}</button>
+                <a class="btn btn-outline" href="${isReview ? '#/ulangi' : '#/materi'}">${isReview ? 'Kembali ke Ulangi' : 'Kembali ke materi'}</a>
               </div>
             </div>
           </section>`;

@@ -11,7 +11,13 @@ const defaultState = () => ({
   activityDates: [],
   speakingDone: [],
   pitStopsDone: [],
+  vocabStats: {},
+  reviewXp: 0,
+  reviewSessions: 0,
 });
+
+// Jarak hari sampai sebuah kata diulang lagi setelah dijawab benar.
+export const REVIEW_INTERVALS = [1, 3, 7, 14, 30];
 
 function readState() {
   try {
@@ -29,6 +35,12 @@ function readState() {
       activityDates: Array.isArray(parsed.activityDates) ? parsed.activityDates : [],
       speakingDone: Array.isArray(parsed.speakingDone) ? parsed.speakingDone : [],
       pitStopsDone: Array.isArray(parsed.pitStopsDone) ? parsed.pitStopsDone : [],
+      vocabStats:
+        parsed.vocabStats && typeof parsed.vocabStats === 'object' && !Array.isArray(parsed.vocabStats)
+          ? parsed.vocabStats
+          : {},
+      reviewXp: Number.isFinite(parsed.reviewXp) ? parsed.reviewXp : 0,
+      reviewSessions: Number.isFinite(parsed.reviewSessions) ? parsed.reviewSessions : 0,
     };
   } catch {
     return defaultState();
@@ -104,7 +116,7 @@ export function masteredCount() {
 export function xpTotal() {
   // XP dari pelajaran dan hanzi dihitung dari pencapaian, jadi tidak bertambah karena mengulang.
   // XP kuis bertambah setiap kali menjawab benar, karena mengulang kuis memang bagian dari latihan.
-  return state.completedLessons.length * 20 + state.masteredHanzi.length * 10 + state.quizXp;
+  return state.completedLessons.length * 20 + state.masteredHanzi.length * 10 + state.quizXp + state.reviewXp;
 }
 
 export function isLessonCompleted(id) {
@@ -177,6 +189,47 @@ export function recordQuiz(score) {
   if (score > 0) touchActivity();
   persist();
   return { isNewBest: isNewBest && score > 0 };
+}
+
+// Kunci tanggal untuk N hari setelah tanggal acuan.
+export function addDaysKey(days, from = new Date()) {
+  const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+  return todayKey(date);
+}
+
+export function getVocabStats() {
+  return state.vocabStats;
+}
+
+// Simpan hasil satu jawaban kosakata dan atur jadwal ulang berikutnya.
+// Benar: jadwal maju 1, 3, 7, 14, lalu 30 hari. Salah: jadwal kembali ke hari ini.
+export function recordVocabAnswer(id, isCorrect) {
+  const prev = state.vocabStats[id] ?? { correct: 0, wrong: 0, streak: 0, due: null, lastSeen: null };
+  const today = todayKey();
+  const next = { ...prev, lastSeen: today };
+
+  if (isCorrect) {
+    next.correct = prev.correct + 1;
+    next.streak = prev.streak + 1;
+    const step = Math.min(next.streak, REVIEW_INTERVALS.length) - 1;
+    next.due = addDaysKey(REVIEW_INTERVALS[step]);
+  } else {
+    next.wrong = prev.wrong + 1;
+    next.streak = 0;
+    next.due = today;
+  }
+
+  state.vocabStats = { ...state.vocabStats, [id]: next };
+  touchActivity();
+  persist();
+  return next;
+}
+
+export function recordReviewSession(score) {
+  state.reviewSessions += 1;
+  state.reviewXp += Math.max(0, score) * 2;
+  if (score > 0) touchActivity();
+  persist();
 }
 
 export function resetProgress() {

@@ -111,7 +111,9 @@ function parseRoute() {
   if (segments[0] === 'tulis') {
     return { name: 'writing', setId: segments[1] ?? 'semua' };
   }
-  if (segments[0] === 'ulangi') return { name: 'review' };
+  if (segments[0] === 'ulangi') {
+    return segments[1] === 'fokus' ? { name: 'reviewSession' } : { name: 'review' };
+  }
   if (segments[0] === 'kuis') return { name: 'quiz' };
   if (segments[0] === 'cerita') {
     return segments[1] ? { name: 'story', id: segments[1] } : { name: 'stories' };
@@ -132,6 +134,8 @@ function viewForRoute(route) {
       return renderWriting(route.setId);
     case 'review':
       return renderReview();
+    case 'reviewSession':
+      return renderQuiz('ulangi');
     case 'quiz':
       return renderQuiz();
     case 'stories':
@@ -195,7 +199,7 @@ async function handleResetProgress() {
   const confirmed = await openConfirmDialog({
     title: 'Atur ulang progres?',
     message: hasProgress
-      ? 'Semua tanda selesai, tanda latihan bicara, tanda Pit stop, hanzi yang dikuasai, skor kuis, XP, dan runtunan hari akan dihapus dari perangkat ini.'
+      ? 'Semua tanda selesai, tanda latihan bicara, tanda Pit stop, hanzi yang dikuasai, catatan benar/salah kosakata, skor kuis, XP, dan runtunan hari akan dihapus dari perangkat ini.'
       : 'Belum ada progres yang tersimpan. Dialog ini bisa ditutup dengan aman.',
     confirmText: 'Ya, atur ulang',
     cancelText: 'Batal',
@@ -226,7 +230,7 @@ document.addEventListener('click', (event) => {
     event.preventDefault();
     const ok = speak(speakButton.dataset.speak);
     if (!ok) {
-      showToast('Browser ini belum mendukung suara Mandarin. Coba Chrome atau Edge.', 'error');
+      showToast('Pelafalan tidak tersedia di browser ini.', 'error');
       return;
     }
     speakButton.classList.add('is-speaking');
