@@ -1858,6 +1858,12 @@ svg {
   min-width: 0;
 }
 
+.grammar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
 .lesson-aside {
   position: sticky;
   top: 96px;

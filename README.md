@@ -8,12 +8,12 @@ Tidak ada server atau basis data. Semua progres belajar disimpan di `localStorag
 
 - **Menu bawah bergaya aplikasi ponsel**: Belajar, Ulangi, Cerita, dan Profil.
 - **Alur belajar mirip HelloChinese**: kursus pinyin dulu, lalu bab berisi pelajaran pendek, dan tiap bab ditutup dengan **Pit stop** (satu bab cerita, satu latihan bicara, dan ulangan kosakata lama).
-- **Jalur belajar bertahap**: 4 bab berisi 8 pelajaran (Pinyin & Nada, Sapaan Pertama, Keluarga & Teman, Hewan Peliharaan, Makan & Minum, Angka 1–10, Waktu & Sehari-hari, Hari & Tanggal). Pelajaran berikutnya terbuka setelah pelajaran sebelumnya selesai.
-- **Cerita pendek**: 4 dialog singkat yang berlanjut dari bab ke bab dan memakai kosakata yang sudah dipelajari.
-- **66 kosakata** dengan pinyin, arti, contoh kalimat, terjemahan, dan tombol pelafalan.
+- **Jalur belajar bertahap**: 7 bab berisi 15 pelajaran. Bab 1–4 memuat materi dasar (Pinyin & Nada, Sapaan, Keluarga & Hewan, Makanan & Angka, Waktu & Tanggal). Bab 5–7 melengkapi materi dengan rangkuman Mandarin Dasar: Tata Bahasa Dasar, Aspek Waktu & Kata Kerja Bantu, Kata Penghubung & Kalimat Majemuk, Percakapan di Restoran, Kata Kerja Umum, Kata Sifat Umum, dan Kata Tanya. Pelajaran berikutnya terbuka setelah pelajaran sebelumnya selesai.
+- **Cerita pendek**: 7 dialog singkat yang berlanjut dari bab ke bab dan memakai kosakata yang sudah dipelajari.
+- **155 kosakata** dengan pinyin, arti, contoh kalimat, terjemahan, dan tombol pelafalan.
 - **Peta bunyi dan peta nada**: awalan, akhiran, bunyi yang mirip, serta nada 1–4 untuk pelajaran Pinyin.
 - **Latihan bicara**: setiap pelajaran dan setiap Pit stop menampilkan satu frasa untuk diucapkan, lengkap dengan contoh suara dan tombol tanda selesai manual.
-- **Tulis Hanzi**: 51 karakter dengan data goresan yang disimpan lokal di proyek.
+- **Tulis Hanzi**: 109 karakter dengan data goresan yang disimpan lokal di proyek.
   - Mode **Tebalkan**: garis bayangan karakter tetap terlihat sebagai panduan.
   - Mode **Uji ingatan**: garis bantuan disembunyikan.
   - Petunjuk goresan, animasi urutan goresan, hitungan kesalahan, dan umpan balik setelah selesai.
@@ -83,7 +83,7 @@ APK Android (debug) tersedia di halaman rilis: <https://github.com/gurukayarayai
 
 ## Mengubah materi
 
-- **Pelajaran, bab (`units` berisi `lessonIds` dan `pitStop`), cerita (`stories`), kosakata, frasa latihan bicara (`speaking`), peta bunyi (`soundBoard`), dan daftar hanzi** ada di `src/data.js`.
+- **Pelajaran, bab (`units` berisi `lessonIds` dan `pitStop`), cerita (`stories`), kosakata, frasa latihan bicara (`speaking`), peta bunyi (`soundBoard`), dan daftar hanzi** ada di `src/data.js`. Materi tambahan dari `mandarin_dasar_v2.docx` ada di `src/data-tambahan.js` dan digabung ke `src/data.js`. Pelajaran dengan banyak pola kalimat memakai `grammarPoints`.
 - **Data goresan hanzi** ada di `public/hanzi-data/{hanzi}.json`. Data ini berasal dari paket npm `hanzi-writer-data`. Jika menambah karakter baru, tambahkan juga entri karakter di `src/data.js` dan salin file JSON-nya ke folder tersebut.
 - **Tampilan** ada di `src/styles.css` dan file-file di `src/views/`.
 - **Progres dan XP** diatur di `src/store.js`.
@@ -97,10 +97,11 @@ APK Android (debug) tersedia di halaman rilis: <https://github.com/gurukayarayai
 ├─ public/
 │  ├─ favicon.svg
 │  ├─ .nojekyll
-│  └─ hanzi-data/                 # 51 data goresan + lisensi Arphic
+│  └─ hanzi-data/                 # 109 data goresan + lisensi Arphic
 ├─ src/
 │  ├─ main.js                     # Router hash dan kerangka halaman
 │  ├─ data.js                     # Materi pelajaran dan daftar hanzi
+│  ├─ data-tambahan.js            # Materi tambahan dari rangkuman Mandarin Dasar v2
 │  ├─ store.js                    # Progres di localStorage
 │  ├─ ui.js                       # Suara, toast, dialog
 │  ├─ icons.js                    # Ikon SVG

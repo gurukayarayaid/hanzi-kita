@@ -1,4 +1,4 @@
-import { lessons, hanzi } from '../data.js';
+import { lessons, hanzi, stories } from '../data.js';
 import {
   getState,
   isLessonCompleted,
@@ -88,7 +88,7 @@ export function renderReview() {
         accent: 'red',
         title: 'Baca cerita',
         desc: 'Dialog pendek yang memakai kosakata dari pelajaranmu.',
-        meta: '4 cerita pendek',
+        meta: `${stories.length} cerita pendek`,
         cta: 'Baca cerita',
       })}
     </section>

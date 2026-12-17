@@ -1,6 +1,14 @@
 // Semua materi pelajaran Hanzi Kita ada di file ini.
 // Kamu bisa menambah kosakata atau pelajaran baru tanpa mengubah tampilan.
 
+import {
+  extraLessons,
+  extraHanziSets,
+  extraHanzi,
+  extraUnits,
+  extraStories,
+} from './data-tambahan.js';
+
 export const lessons = [
   // ================= BAB 1 · DASAR & SAPAAN =================
   {
@@ -416,6 +424,7 @@ export const lessons = [
       ],
     },
   },
+  ...extraLessons,
 ];
 
 // Ubah baris kosakata menjadi objek yang mudah dipakai di tampilan.
@@ -434,6 +443,16 @@ for (const lesson of lessons) {
     pinyin: row[1],
     meaning: row[2],
   }));
+  if (lesson.grammarPoints) {
+    lesson.grammarPoints = lesson.grammarPoints.map((point) => ({
+      ...point,
+      examples: point.examples.map((row) => ({
+        hanzi: row[0],
+        pinyin: row[1],
+        meaning: row[2],
+      })),
+    }));
+  }
 }
 
 export const hanziSets = [
@@ -445,6 +464,7 @@ export const hanziSets = [
   { id: 'angka', label: 'Angka', lessonId: 'angka' },
   { id: 'waktu', label: 'Waktu', lessonId: 'waktu' },
   { id: 'tanggal', label: 'Tanggal', lessonId: 'tanggal' },
+  ...extraHanziSets,
 ];
 
 export const hanzi = [
@@ -507,6 +527,7 @@ export const hanzi = [
   { char: '号', pinyin: 'hào', meaning: 'nomor; tanggal', set: 'tanggal' },
   { char: '年', pinyin: 'nián', meaning: 'tahun', set: 'tanggal' },
   { char: '生', pinyin: 'shēng', meaning: 'hidup; lahir', set: 'tanggal' },
+  ...extraHanzi,
 ];
 
 export const dailyPhrases = [
@@ -656,6 +677,7 @@ export const units = [
       ],
     },
   },
+  ...extraUnits,
 ];
 
 export function getUnitForLesson(lessonId) {
@@ -731,6 +753,7 @@ export const stories = [
       ['Ana', '好，晚上见！', 'Hǎo, wǎnshang jiàn!', 'Baik, sampai nanti malam!'],
     ],
   },
+  ...extraStories,
 ];
 
 for (const story of stories) {

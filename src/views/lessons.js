@@ -18,6 +18,13 @@ const heroArt = {
   angka: { char: '数', pinyin: 'shù' },
   waktu: { char: '时', pinyin: 'shí' },
   tanggal: { char: '日', pinyin: 'rì' },
+  'tata-bahasa': { char: '语', pinyin: 'yǔ' },
+  'aspek-waktu': { char: '时', pinyin: 'shí' },
+  penghubung: { char: '和', pinyin: 'hé' },
+  restoran: { char: '餐', pinyin: 'cān' },
+  'kata-kerja': { char: '写', pinyin: 'xiě' },
+  'kata-sifat': { char: '高', pinyin: 'gāo' },
+  'kata-tanya': { char: '问', pinyin: 'wèn' },
 };
 
 const toneCurves = {
@@ -97,7 +104,7 @@ export function renderLessons() {
       <section class="page-head">
         <div class="page-head-copy">
           <p class="eyebrow"><span class="eyebrow-dot"></span> Materi belajar</p>
-          <h1>Delapan langkah kecil,<br><span class="text-accent">jadi terbiasa.</span></h1>
+          <h1>Lima belas langkah kecil,<br><span class="text-accent">jadi terbiasa.</span></h1>
           <p class="page-lead">Ikuti urutan pelajaran dari atas ke bawah. Setiap bab berisi kosakata inti, contoh kalimat, pola bahasa, latihan menulis Hanzi, dan ditutup dengan Pit stop: cerita, latihan bicara, dan ulangan.</p>
         </div>
         <div class="overall-progress panel">
@@ -245,6 +252,45 @@ function toneSection(lesson) {
     </section>`;
 }
 
+function grammarCards(lesson) {
+  const points = [lesson.grammar, ...(lesson.grammarPoints ?? [])];
+  return points
+    .map((point, index) => {
+      const headingId = index === 0 ? 'grammar-heading' : `grammar-heading-${index}`;
+      const examples = point.examples
+        .map(
+          (example) => `
+      <div class="grammar-example">
+        <div>
+          <p class="grammar-example-hanzi" lang="zh-CN">${escapeHtml(example.hanzi)}</p>
+          <p class="grammar-example-pinyin">${escapeHtml(example.pinyin)}</p>
+          <p class="grammar-example-meaning">${escapeHtml(example.meaning)}</p>
+        </div>
+        ${speakButton(example.hanzi)}
+      </div>`,
+        )
+        .join('');
+
+      return `
+          <section class="grammar-card" aria-labelledby="${headingId}">
+            <div class="grammar-head">
+              <span class="icon-badge accent-${lesson.accent}">${icon('bulb', 24)}</span>
+              <div>
+                <p class="eyebrow">Pola kalimat${index > 0 ? ` ${index + 1}` : ''}</p>
+                <h2 id="${headingId}">${escapeHtml(point.title)}</h2>
+              </div>
+            </div>
+            <div class="pattern-box">
+              <span>Rumus</span>
+              <p lang="zh-CN">${escapeHtml(point.pattern)}</p>
+            </div>
+            <p class="grammar-explain">${escapeHtml(point.explanation)}</p>
+            <div class="grammar-examples">${examples}</div>
+          </section>`;
+    })
+    .join('');
+}
+
 export function renderLessonDetail(id) {
   const lesson = getLesson(id);
   if (!lesson) {
@@ -284,20 +330,6 @@ export function renderLessonDetail(id) {
           <p class="example-meaning">${escapeHtml(word.exampleMeaning)}</p>
         </div>
       </article>`,
-    )
-    .join('');
-
-  const grammarExamples = lesson.grammar.examples
-    .map(
-      (example) => `
-      <div class="grammar-example">
-        <div>
-          <p class="grammar-example-hanzi" lang="zh-CN">${escapeHtml(example.hanzi)}</p>
-          <p class="grammar-example-pinyin">${escapeHtml(example.pinyin)}</p>
-          <p class="grammar-example-meaning">${escapeHtml(example.meaning)}</p>
-        </div>
-        ${speakButton(example.hanzi)}
-      </div>`,
     )
     .join('');
 
@@ -347,21 +379,7 @@ export function renderLessonDetail(id) {
 
           ${speakingPanel(lesson)}
 
-          <section class="grammar-card" aria-labelledby="grammar-heading">
-            <div class="grammar-head">
-              <span class="icon-badge accent-${lesson.accent}">${icon('bulb', 24)}</span>
-              <div>
-                <p class="eyebrow">Pola kalimat</p>
-                <h2 id="grammar-heading">${escapeHtml(lesson.grammar.title)}</h2>
-              </div>
-            </div>
-            <div class="pattern-box">
-              <span>Rumus</span>
-              <p lang="zh-CN">${escapeHtml(lesson.grammar.pattern)}</p>
-            </div>
-            <p class="grammar-explain">${escapeHtml(lesson.grammar.explanation)}</p>
-            <div class="grammar-examples">${grammarExamples}</div>
-          </section>
+          <div class="grammar-stack">${grammarCards(lesson)}</div>
         </div>
 
         <aside class="lesson-aside" aria-label="Aksi pelajaran">
